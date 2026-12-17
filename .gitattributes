@@ -1,0 +1,7 @@
+# Normalise text to LF; never touch binaries (PDF/PPTX checksums must survive checkout).
+* text=auto eol=lf
+*.pdf binary
+*.ppt binary
+*.pptx binary
+*.png binary
+*.woff2 binary

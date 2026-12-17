@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+import { countFor, type Course } from '../lib/catalog';
+interface Props { course: Course }
+const { course: c } = Astro.props;
+const files = countFor(c.slug);
+---
+<a href={`/courses/${c.slug}/`} class:list={['card card-link course', `accent-${c.accent}`]}>
+  <div class="top">
+    <span class="badge" aria-hidden="true">{c.short}</span>
+    <Icon name="arrow" class="go" />
+  </div>
+  <h3>{c.title}</h3>
+  <p class="full">{c.fullTitle}</p>
+  <p class="sum">{c.summary}</p>
+  <div class="chip-row exams">
+    {c.exams.slice(0, 4).map((e) => <span class="pill">{e}</span>)}
+    {c.exams.length > 4 && <span class="pill">+{c.exams.length - 4}</span>}
+  </div>
+  <div class="foot">
+    <span><strong>{c.subjects.length}</strong> subjects</span>
+    <span><strong>{files}</strong> files</span>
+  </div>
+</a>
+<style>
+  .course {
+    position: relative; padding: 20px; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+  }
+  .course::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--a);
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .badge {
+    min-width: 46px; height: 46px; padding: 0 10px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--a-soft); color: var(--a); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em;
+  }
+  :global(.go) { color: var(--ink-3); transition: transform 200ms var(--ease-out), color var(--t-hover) ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .course:hover :global(.go) { transform: translateX(3px); color: var(--a); }
+  }
+  h3 { font-size: 1.2rem; }
+  .full { font-size: 0.85rem; font-weight: 600; color: var(--ink-3); }
+  .sum { color: var(--ink-2); font-size: 0.93rem; margin-top: 4px; flex: 1; }
+  .exams { margin-top: 10px; gap: 6px; }
+  .foot {
+    display: flex; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 0.86rem; color: var(--ink-3);
+  }
+  .foot strong { color: var(--ink); }
+</style>

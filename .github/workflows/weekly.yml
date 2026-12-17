@@ -1,0 +1,41 @@
+# Weekly maintenance report: dependency audit and broken-link check against the live site.
+name: Weekly checks
+
+on:
+  schedule:
+    - cron: '30 3 * * 1' # Monday 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=moderate || true
+      - run: npm outdated || true
+      - name: Check that every manifest file is reachable on the file host
+        env:
+          FILES: ${{ vars.PUBLIC_FILES_BASE_URL }}
+        run: |
+          node -e '
+            const list = require("./src/content/resources.json");
+            const base = process.env.FILES;
+            if (!base) { console.log("PUBLIC_FILES_BASE_URL not set; skipping"); process.exit(0); }
+            (async () => {
+              const bad = [];
+              for (const r of list) {
+                const res = await fetch(`${base}/${r.storageKey}`, { method: "HEAD" });
+                if (!res.ok) bad.push(`${res.status} ${r.storageKey}`);
+              }
+              if (bad.length) { console.error("Dead files:\n" + bad.join("\n")); process.exit(1); }
+              console.log(`All ${list.length} files reachable`);
+            })();
+          '

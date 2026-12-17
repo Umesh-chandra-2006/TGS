@@ -1,0 +1,60 @@
+---
+import Icon from './Icon.astro';
+import { getCourse, formatDate, type Alert } from '../lib/catalog';
+interface Props { a: Alert; compact?: boolean }
+const { a, compact = false } = Astro.props;
+const d = new Date(a.date + 'T00:00:00Z');
+const day = d.getUTCDate();
+const mon = d.toLocaleString('en-IN', { month: 'short', timeZone: 'UTC' });
+const isAlert = a.category === 'exam-alert';
+---
+<li
+  id={compact ? undefined : a.id}
+  class:list={['alert', compact && 'compact']}
+  data-alert
+  data-category={a.category}
+  data-courses={a.courses.join(' ')}
+>
+  <time class="date" datetime={a.date} title={formatDate(a.date)}>
+    <b>{day}</b><span>{mon}</span>
+  </time>
+  <div class="body">
+    <div class="meta">
+      <span class:list={['kind', isAlert ? 'k-alert' : 'k-ca']}>{isAlert ? 'Exam alert' : 'Current affairs'}</span>
+      {a.courses.slice(0, compact ? 2 : 6).map((c) => {
+        const course = getCourse(c);
+        return course && <span class={`tag accent-${course.accent}`}>{course.title}</span>;
+      })}
+    </div>
+    <h3>
+      {a.link ? (
+        <a href={a.link} target="_blank" rel="noopener">{a.title} <Icon name="external" size={14} class="ext" /></a>
+      ) : (
+        a.title
+      )}
+    </h3>
+    {!compact && a.summary && <p>{a.summary}</p>}
+  </div>
+</li>
+<style>
+  .alert { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .alert:last-child { border-bottom: 0; }
+  .alert[hidden] { display: none; }
+  .date {
+    flex: none; width: 52px; height: 56px; border-radius: 12px; background: var(--surface);
+    border: 1px solid var(--line); display: grid; place-items: center; align-content: center; line-height: 1;
+  }
+  .date b { font-size: 1.25rem; font-weight: 800; }
+  .date span { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--ink-3); margin-top: 3px; }
+  .body { display: grid; gap: 6px; min-width: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .kind, .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .k-alert { background: var(--bad-soft); color: var(--bad); }
+  .k-ca { background: var(--brand-soft); color: var(--brand-text); }
+  .tag { background: var(--a-soft); color: var(--a); }
+  h3 { font-size: 1rem; font-weight: 680; line-height: 1.35; }
+  h3 a { text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { h3 a:hover { text-decoration: underline; } }
+  :global(.ext) { display: inline; vertical-align: -1px; color: var(--ink-3); }
+  p { color: var(--ink-2); font-size: 0.93rem; }
+</style>

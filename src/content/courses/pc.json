@@ -1,0 +1,40 @@
+{
+  "slug": "pc",
+  "short": "PC",
+  "title": "Police Constable",
+  "fullTitle": "Police Constable (PC)",
+  "group": "exam",
+  "order": 3,
+  "summary": "Compact notes for constable written tests: arithmetic, reasoning, general studies and current affairs.",
+  "exams": ["Civil", "AR", "Excise", "Fire"],
+  "accent": "sky",
+  "subjects": [
+    {
+      "slug": "arithmetic",
+      "title": "Arithmetic",
+      "order": 1,
+      "topics": [
+        { "slug": "averages", "title": "Averages and Ages", "tags": [] },
+        { "slug": "speed-distance", "title": "Speed, Time and Distance", "tags": ["trains", "boats"] }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "title": "Reasoning",
+      "order": 2,
+      "topics": [
+        { "slug": "classification", "title": "Classification and Odd One Out", "tags": [] },
+        { "slug": "venn-diagrams", "title": "Venn Diagrams", "tags": [] }
+      ]
+    },
+    {
+      "slug": "general-studies",
+      "title": "General Studies",
+      "order": 3,
+      "topics": [
+        { "slug": "indian-history", "title": "Indian History", "tags": ["ancient", "medieval", "modern"] },
+        { "slug": "everyday-science", "title": "Everyday Science", "tags": [] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+---
+// Share a note: the phone's share sheet where available (so it goes straight to a WhatsApp
+// group), otherwise copy the link. The label morphs to "Link copied" with a blur bridge so
+// the two states read as one changing button, not two swapping.
+import Icon from './Icon.astro';
+interface Props { title: string; text?: string }
+const { title, text } = Astro.props;
+---
+<button type="button" class="btn share" data-share data-title={title} data-text={text ?? title}>
+  <span class="share-in" data-share-label>
+    <Icon name="share" /> <span>Share</span>
+  </span>
+</button>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((btn) => {
+    const label = btn.querySelector<HTMLElement>('[data-share-label]')!;
+    const original = label.innerHTML;
+    let timer: number | undefined;
+    const morph = (html: string) => {
+      label.classList.add('is-morphing');
+      setTimeout(() => {
+        label.innerHTML = html;
+        label.classList.remove('is-morphing');
+      }, 120);
+    };
+    btn.addEventListener('click', async () => {
+      const url = location.href.split('#')[0];
+      const data = { title: btn.dataset.title, text: btn.dataset.text, url };
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share(data); } catch {}
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        morph('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> <span>Link copied</span>');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => morph(original), 1800);
+      } catch {
+        prompt('Copy this link', url);
+      }
+    });
+  });
+</script>
+<style>
+  .share-in {
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: filter 120ms ease, opacity 120ms ease;
+  }
+  .share-in.is-morphing { filter: blur(2px); opacity: 0.4; }
+  .share-in :global(svg) { width: 18px; height: 18px; }
+</style>

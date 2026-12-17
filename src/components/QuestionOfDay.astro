@@ -1,0 +1,202 @@
+---
+// F5: one MCQ a day. Rendered at build time for the build date (works without JS), then
+// the script loads /data/questions.json and swaps in today's question by Indian time,
+// so the card stays current between deploys.
+import Icon from './Icon.astro';
+import { questions, getCourse, formatDate } from '../lib/catalog';
+import { site } from '../config/site';
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: site.timeZone }).format(new Date());
+const pick = (d: string) => [...questions].reverse().find((q) => q.date <= d) ?? questions[questions.length - 1];
+const q = pick(todayIst);
+const course = q?.course ? getCourse(q.course) : undefined;
+const letters = ['A', 'B', 'C', 'D'];
+---
+{q && (
+  <section class:list={['qotd card', compact && 'compact']} data-qotd data-date={q.date} aria-labelledby="qotd-h">
+    <header class="q-head">
+      <span class="eyebrow"><Icon name="sparkle" size={16} /> Question of the day</span>
+      <span class="q-date" data-q-date>{formatDate(q.date)}</span>
+    </header>
+    <p class="q-tag" data-q-tag>{[course?.title, q.subject].filter(Boolean).join(' · ')}</p>
+    <h2 id="qotd-h" class="q-stem" data-q-stem>{q.stem}</h2>
+    <ol class="q-opts" role="list" data-q-opts data-answer={q.answer}>
+      {q.options.map((o, i) => (
+        <li>
+          <button type="button" class="q-opt" data-i={i}>
+            <span class="q-letter">{letters[i]}</span>
+            <span class="q-text">{o}</span>
+            <span class="q-mark" aria-hidden="true"></span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <div class="q-result enter" data-q-result hidden aria-live="polite">
+      <p class="q-verdict" data-q-verdict></p>
+      <p class="q-exp" data-q-exp>{q.explanation}</p>
+    </div>
+    <footer class="q-foot">
+      <span class="q-streak enter" data-q-streak hidden><Icon name="target" size={16} /> <span></span></span>
+      {compact && <a href="/practice/" class="q-more">Past questions <Icon name="arrow" size={16} /></a>}
+    </footer>
+  </section>
+)}
+
+<script>
+  type Q = { id: string; date: string; course?: string; subject?: string; stem: string; options: string[]; answer: number; explanation: string };
+  const card = document.querySelector<HTMLElement>('[data-qotd]');
+  const KEY = 'tgs-qotd';
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const read = (): Record<string, number> => {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+  };
+  const write = (v: Record<string, number>) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+
+  function streak(log: Record<string, number>) {
+    let n = 0;
+    const d = new Date(today + 'T00:00:00Z');
+    if (log[today] === undefined) d.setUTCDate(d.getUTCDate() - 1); // today not answered yet: count from yesterday
+    while (log[d.toISOString().slice(0, 10)] !== undefined) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+    return n;
+  }
+
+  function showStreak() {
+    const el = card?.querySelector<HTMLElement>('[data-q-streak]');
+    if (!el) return;
+    const n = streak(read());
+    el.hidden = n < 1;
+    el.querySelector('span')!.textContent = `${n}-day streak`;
+  }
+
+  function reveal(chosen: number) {
+    if (!card) return;
+    const opts = card.querySelector<HTMLElement>('[data-q-opts]')!;
+    const answer = Number(opts.dataset.answer);
+    opts.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((b) => {
+      const i = Number(b.dataset.i);
+      b.disabled = true;
+      b.classList.toggle('is-right', i === answer);
+      b.classList.toggle('is-wrong', i === chosen && i !== answer);
+      b.setAttribute('aria-pressed', String(i === chosen));
+    });
+    const res = card.querySelector<HTMLElement>('[data-q-result]')!;
+    const v = card.querySelector<HTMLElement>('[data-q-verdict]')!;
+    v.textContent = chosen === answer ? 'Correct! Well done.' : `Not quite. The answer is ${'ABCD'[answer]}.`;
+    v.className = 'q-verdict ' + (chosen === answer ? 'ok' : 'bad');
+    res.hidden = false;
+  }
+
+  function render(q: Q, courseTitle?: string) {
+    if (!card) return;
+    card.dataset.date = q.date;
+    card.querySelector('[data-q-stem]')!.textContent = q.stem;
+    card.querySelector('[data-q-tag]')!.textContent = [courseTitle, q.subject].filter(Boolean).join(' · ');
+    card.querySelector('[data-q-date]')!.textContent = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(q.date + 'T00:00:00Z'));
+    card.querySelector('[data-q-exp]')!.textContent = q.explanation;
+    const opts = card.querySelector<HTMLElement>('[data-q-opts]')!;
+    opts.dataset.answer = String(q.answer);
+    opts.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((b, i) => {
+      b.querySelector('.q-text')!.textContent = q.options[i];
+      b.disabled = false;
+      b.classList.remove('is-right', 'is-wrong');
+      b.removeAttribute('aria-pressed');
+    });
+    card.querySelector<HTMLElement>('[data-q-result]')!.hidden = true;
+  }
+
+  if (card) {
+    card.querySelector('[data-q-opts]')!.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('.q-opt');
+      if (!b || b.disabled) return;
+      const i = Number(b.dataset.i);
+      const log = read();
+      log[card.dataset.date!] = i;
+      write(log);
+      reveal(i);
+      showStreak();
+    });
+
+    const restore = () => {
+      const prev = read()[card.dataset.date!];
+      if (prev !== undefined) reveal(prev);
+      showStreak();
+    };
+
+    if (card.dataset.date !== today) {
+      fetch('/data/questions.json')
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data: { courses: Record<string, string>; questions: Q[] }) => {
+          const q = [...data.questions].reverse().find((x) => x.date <= today);
+          if (q && q.date !== card.dataset.date) render(q, q.course ? data.courses[q.course] : undefined);
+        })
+        .catch(() => {})
+        .finally(restore);
+    } else {
+      restore();
+    }
+  }
+</script>
+
+<style>
+  .qotd {
+    padding: 22px; display: grid; gap: 12px; position: relative; overflow: hidden;
+    border-color: color-mix(in srgb, var(--saffron) 45%, var(--line));
+    background:
+      radial-gradient(120% 60% at 100% 0%, var(--saffron-soft), transparent 60%),
+      var(--surface);
+  }
+  .q-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .q-head .eyebrow { color: var(--saffron-text); }
+  .q-date { font-size: 0.8rem; color: var(--ink-3); font-weight: 600; }
+  .q-tag { font-size: 0.82rem; font-weight: 650; color: var(--ink-3); margin-top: -4px; }
+  .q-stem { font-size: 1.12rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.005em; }
+  .q-opts { display: grid; gap: 8px; margin-top: 4px; }
+  .q-opt {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 48px;
+    padding: 8px 12px 8px 8px; border-radius: 12px; border: 1.5px solid var(--line-strong);
+    background: var(--surface); font-weight: 560; font-size: 0.96rem;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition:
+      transform var(--t-press) var(--ease-out),
+      background-color 200ms ease,
+      border-color 200ms ease,
+      opacity 200ms ease;
+  }
+  .q-opt:not(:disabled):active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .q-opt:not(:disabled):hover { border-color: var(--brand); background: var(--brand-soft); }
+  }
+  .q-opt:disabled { cursor: default; }
+  .q-letter {
+    flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--surface-2); font-weight: 750; font-size: 0.85rem; color: var(--ink-2);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .q-text { flex: 1; }
+  .q-mark { width: 20px; height: 20px; flex: none; }
+  .q-opt.is-right { border-color: var(--ok); background: var(--ok-soft); }
+  .q-opt.is-right .q-letter { background: var(--ok); color: #fff; }
+  .q-opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q-opt.is-wrong .q-letter { background: var(--bad); color: #fff; }
+  .q-mark { display: grid; place-items: center; }
+  .q-opt.is-right .q-mark::before, .q-opt.is-wrong .q-mark::before {
+    font-weight: 800; display: block;
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    @starting-style { opacity: 0; transform: scale(0.8); }
+  }
+  .q-opt.is-right .q-mark::before { content: '✓'; color: var(--ok); }
+  .q-opt.is-wrong .q-mark::before { content: '✕'; color: var(--bad); }
+  .q-opt:disabled:not(.is-right):not(.is-wrong) { opacity: 0.6; }
+  .q-result { padding: 14px; border-radius: 12px; background: var(--surface-2); display: grid; gap: 4px; }
+  .q-verdict { font-weight: 750; }
+  .q-verdict.ok { color: var(--ok); }
+  .q-verdict.bad { color: var(--bad); }
+  .q-exp { color: var(--ink-2); font-size: 0.94rem; }
+  .q-foot { display: flex; justify-content: space-between; align-items: center; min-height: 8px; }
+  .q-streak { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; color: var(--saffron-text); }
+  .q-streak[hidden] { display: none; }
+  .q-more { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 0.9rem; color: var(--brand-text); text-decoration: none; padding: 8px 0; }
+  @media (hover: hover) and (pointer: fine) { .q-more:hover { text-decoration: underline; } }
+</style>

@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CourseCard from '../../components/CourseCard.astro';
+import MentorBanner from '../../components/MentorBanner.astro';
+import { examCourses, ncert } from '../../lib/catalog';
+---
+<Base
+  title="All courses"
+  description="Free notes for SSC, Sub-Inspector, Police Constable, Railway (RRB), Intelligence Bureau, Group 2 and NCERT Classes 6 to 12."
+  section="courses"
+>
+  <div class="wrap page-head">
+    <Breadcrumbs items={[{ label: 'Courses' }]} />
+    <h1 class="mt-2">Courses</h1>
+    <p class="lead">Choose your exam. Each course is organised by subject and topic, with every file ready to open or download.</p>
+  </div>
+
+  <section class="wrap" aria-labelledby="exam-h">
+    <h2 id="exam-h" class="group-h">Government exams</h2>
+    <div class="grid grid-courses">
+      {examCourses.map((c) => <CourseCard course={c} />)}
+    </div>
+  </section>
+
+  {ncert && (
+    <section class="wrap mt-4" aria-labelledby="ncert-h">
+      <h2 id="ncert-h" class="group-h">School foundation</h2>
+      <div class="grid grid-courses">
+        <CourseCard course={ncert} />
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap"><MentorBanner title="Not sure which course fits your exam?" /></div>
+  </section>
+</Base>
+<style>
+  .group-h { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 14px; }
+</style>

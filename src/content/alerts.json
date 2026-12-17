@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sample-ssc-cgl-notification",
+    "date": "2026-12-16",
+    "title": "Sample alert: SSC CGL notification (TGS team to replace with official dates)",
+    "summary": "Placeholder entry showing how an exam alert looks. Add the official notification date, last date to apply and the link to the commission's notice.",
+    "category": "exam-alert",
+    "courses": ["ssc"],
+    "tags": ["notification"]
+  },
+  {
+    "id": "sample-rrb-ntpc-admit-card",
+    "date": "2026-12-14",
+    "title": "Sample alert: RRB NTPC admit card release",
+    "summary": "Placeholder entry. Exam alerts link to the official board website so students always read the source notice.",
+    "category": "exam-alert",
+    "courses": ["rrb"],
+    "tags": ["admit card"]
+  },
+  {
+    "id": "sample-si-physical-events",
+    "date": "2026-12-11",
+    "title": "Sample alert: SI physical events schedule",
+    "summary": "Placeholder entry for police recruitment board updates such as event dates and result lists.",
+    "category": "exam-alert",
+    "courses": ["si", "pc"],
+    "tags": ["physical test"]
+  },
+  {
+    "id": "sample-group-2-syllabus",
+    "date": "2026-12-05",
+    "title": "Sample alert: Group 2 revised syllabus",
+    "summary": "Placeholder entry. When a syllabus changes, link the official PDF and update the affected course notes.",
+    "category": "exam-alert",
+    "courses": ["group-2"],
+    "tags": ["syllabus"]
+  },
+  {
+    "id": "sample-ca-economy-week",
+    "date": "2026-12-17",
+    "title": "Sample current affairs: economy and banking this week",
+    "summary": "Placeholder entry. Current affairs entries are short dated summaries written by the TGS team, newest first.",
+    "category": "current-affairs",
+    "courses": ["ssc", "rrb", "ib", "group-2"],
+    "tags": ["economy", "banking"]
+  },
+  {
+    "id": "sample-ca-science-tech",
+    "date": "2026-12-15",
+    "title": "Sample current affairs: science and technology roundup",
+    "summary": "Placeholder entry for space, defence and technology updates relevant to general awareness papers.",
+    "category": "current-affairs",
+    "courses": ["ssc", "rrb", "ib"],
+    "tags": ["science", "space"]
+  },
+  {
+    "id": "sample-ca-state-schemes",
+    "date": "2026-12-12",
+    "title": "Sample current affairs: state welfare schemes",
+    "summary": "Placeholder entry for state government schemes asked in Group 2, SI and constable exams.",
+    "category": "current-affairs",
+    "courses": ["group-2", "si", "pc"],
+    "tags": ["schemes", "state"]
+  },
+  {
+    "id": "sample-ca-appointments-awards",
+    "date": "2026-12-08",
+    "title": "Sample current affairs: appointments and awards",
+    "summary": "Placeholder entry for national appointments, awards and important days.",
+    "category": "current-affairs",
+    "courses": ["ssc", "pc", "ib"],
+    "tags": ["awards", "appointments"]
+  }
+]

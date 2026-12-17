@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import { whatsappLink } from '../lib/catalog';
+interface Props { context?: string; title?: string }
+const { context, title = 'Stuck on a topic?' } = Astro.props;
+const wa = whatsappLink(context);
+---
+{wa && (
+  <aside class="mentor" aria-label="Mentor support" data-pagefind-ignore>
+    <div class="icon"><Icon name="whatsapp" size={28} /></div>
+    <div class="copy">
+      <h2>{title}</h2>
+      <p>
+        Message a TGS mentor on WhatsApp{context ? <> about <strong>{context}</strong></> : null}. Your
+        WhatsApp app opens with a message ready; nothing is stored on this site.
+      </p>
+    </div>
+    <a class="btn btn-wa" href={wa} target="_blank" rel="noopener" data-track="mentor">
+      Chat on WhatsApp <Icon name="arrow" />
+    </a>
+  </aside>
+)}
+<style>
+  .mentor {
+    display: grid; gap: 16px; align-items: center; padding: 22px; border-radius: var(--radius-l);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--wa) 12%, var(--surface)), var(--surface));
+    border: 1px solid color-mix(in srgb, var(--wa) 30%, var(--line));
+  }
+  .icon {
+    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+    background: var(--wa); color: #fff;
+  }
+  h2 { font-size: 1.2rem; }
+  p { color: var(--ink-2); margin-top: 4px; font-size: 0.95rem; max-width: 60ch; }
+  .btn { justify-self: start; }
+  @media (min-width: 760px) {
+    .mentor { grid-template-columns: auto 1fr auto; padding: 24px 28px; }
+  }
+</style>

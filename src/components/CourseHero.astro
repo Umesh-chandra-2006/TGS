@@ -1,0 +1,64 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import Icon from './Icon.astro';
+import { whatsappLink, type Course } from '../lib/catalog';
+
+interface Props {
+  course: Course;
+  crumbs: { label: string; href?: string }[];
+  title: string;
+  kicker?: string;
+  lead?: string;
+  stats?: { value: string | number; label: string }[];
+  mentorContext?: string;
+}
+const { course, crumbs, title, kicker, lead, stats = [], mentorContext } = Astro.props;
+const wa = whatsappLink(mentorContext ?? course.fullTitle);
+---
+<section class:list={['chero', `accent-${course.accent}`]}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <div class="chero-main">
+      <span class="badge" aria-hidden="true">{course.short}</span>
+      <div class="chero-text">
+        {kicker && <p class="kicker">{kicker}</p>}
+        <h1>{title}</h1>
+        {lead && <p class="lead">{lead}</p>}
+      </div>
+    </div>
+    <div class="chero-foot">
+      {stats.length > 0 && (
+        <ul class="stats" role="list">
+          {stats.map((s) => <li><b>{s.value}</b> {s.label}</li>)}
+        </ul>
+      )}
+      {wa && (
+        <a href={wa} class="btn btn-sm btn-wa" target="_blank" rel="noopener" data-track="mentor">
+          <Icon name="whatsapp" /> Ask a mentor
+        </a>
+      )}
+    </div>
+    <slot />
+  </div>
+</section>
+<style>
+  .chero {
+    padding-block: clamp(18px, 3vw, 32px) clamp(20px, 3vw, 28px);
+    background: linear-gradient(180deg, var(--a-soft), transparent);
+    border-bottom: 1px solid var(--line);
+  }
+  .chero-main { display: flex; gap: 16px; align-items: flex-start; margin-top: 18px; }
+  .badge {
+    flex: none; min-width: 56px; height: 56px; padding: 0 10px; border-radius: 16px; display: grid; place-items: center;
+    background: var(--a); color: var(--surface); font-weight: 800; font-size: 1.05rem;
+  }
+  :global([data-theme='dark']) .badge { color: var(--paper); }
+  .chero-text { display: grid; gap: 6px; min-width: 0; }
+  .kicker { font-size: 0.85rem; font-weight: 700; color: var(--a); }
+  h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); }
+  .lead { color: var(--ink-2); max-width: 64ch; }
+  .chero-foot { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; color: var(--ink-3); }
+  .stats b { color: var(--ink); }
+  @media (max-width: 600px) { .badge { min-width: 46px; height: 46px; font-size: 0.9rem; border-radius: 13px; } }
+</style>

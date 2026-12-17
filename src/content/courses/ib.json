@@ -1,0 +1,46 @@
+{
+  "slug": "ib",
+  "short": "IB",
+  "title": "Intelligence Bureau",
+  "fullTitle": "Intelligence Bureau (IB)",
+  "group": "exam",
+  "order": 5,
+  "summary": "Notes for IB ACIO and Security Assistant: general studies, current affairs, quant, reasoning and English.",
+  "exams": ["ACIO", "Security Assistant", "MTS"],
+  "accent": "violet",
+  "subjects": [
+    {
+      "slug": "general-studies",
+      "title": "General Studies",
+      "order": 1,
+      "topics": [
+        { "slug": "internal-security", "title": "Internal Security", "tags": ["agencies", "cyber security"] },
+        { "slug": "polity-governance", "title": "Polity and Governance", "tags": [] }
+      ]
+    },
+    {
+      "slug": "quantitative-aptitude",
+      "title": "Quantitative Aptitude",
+      "order": 2,
+      "topics": [
+        { "slug": "data-interpretation", "title": "Data Interpretation", "tags": ["tables", "bar graphs"] }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "title": "Logical Reasoning",
+      "order": 3,
+      "topics": [
+        { "slug": "logical-sequences", "title": "Logical Sequences", "tags": [] }
+      ]
+    },
+    {
+      "slug": "english",
+      "title": "English",
+      "order": 4,
+      "topics": [
+        { "slug": "essay-writing", "title": "Essay and Precis Writing", "tags": ["descriptive paper"] }
+      ]
+    }
+  ]
+}

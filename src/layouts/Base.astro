@@ -1,0 +1,81 @@
+---
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '../styles/global.css';
+import fontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import TabBar from '../components/TabBar.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Section key for nav highlighting. */
+  section?: 'home' | 'courses' | 'library' | 'updates' | 'practice' | 'search' | 'mentor' | 'about';
+  /** schema.org objects rendered as JSON-LD. */
+  jsonLd?: object | object[];
+  noindex?: boolean;
+  /** Course name used to prefill the mentor WhatsApp message. */
+  mentorContext?: string;
+}
+const { title, description = site.description, section, jsonLd, noindex = false, mentorContext } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.fullName} | Free exam notes`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1020" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.name}: ${site.fullName}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Apply the saved or system theme before first paint (localStorage, no cookies).
+      (function () {
+        try {
+          var t = localStorage.getItem('tgs-theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header section={section} mentorContext={mentorContext} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <TabBar section={section} />
+    <script>
+      import '../scripts/client';
+    </script>
+    {
+      site.cfAnalyticsToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: site.cfAnalyticsToken })}
+        />
+      )
+    }
+  </body>
+</html>

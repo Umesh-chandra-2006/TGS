@@ -1,0 +1,163 @@
+---
+// One page per file: a stable, shareable link with metadata, structured data and related files.
+// Search results land here, so students see what a file is before they download it.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import ResourceRow from '../../components/ResourceRow.astro';
+import MentorBanner from '../../components/MentorBanner.astro';
+import ShareButton from '../../components/ShareButton.astro';
+import { resources, subjectOf, fileUrl, formatSize, formatDate, resourcesFor, type Resource } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return resources.map((r) => ({ params: { id: r.id }, props: { r } }));
+}
+interface Props { r: Resource }
+const { r } = Astro.props;
+const { course, subject, topic } = subjectOf(r);
+const url = fileUrl(r);
+const isPdf = r.type === 'pdf';
+const absolute = /^https?:\/\//.test(url);
+const officeViewer = !isPdf && absolute ? `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}` : '';
+const subjectHref = `/courses/${course.slug}/${subject.slug}/`;
+const related = resourcesFor(course.slug, subject.slug)
+  .filter((x) => x.id !== r.id && (r.classLevel ? x.classLevel === r.classLevel || x.topic === r.topic : true))
+  .sort((a, b) => Number(b.topic === r.topic) - Number(a.topic === r.topic))
+  .slice(0, 4);
+const crumbs = [
+  { label: course.title, href: `/courses/${course.slug}/` },
+  ...(r.classLevel ? [{ label: `Class ${r.classLevel}`, href: `/courses/ncert/class-${r.classLevel}/` }] : []),
+  { label: subject.title, href: subjectHref + (topic ? `#${topic.slug}` : r.classLevel ? `#class-${r.classLevel}` : '') },
+  { label: r.title },
+];
+const facts = [
+  { k: 'Format', v: isPdf ? 'PDF document' : 'PowerPoint slides' },
+  { k: isPdf ? 'Pages' : 'Slides', v: r.pages ? String(r.pages) : 'Not stated' },
+  { k: 'Size', v: formatSize(r.sizeBytes) },
+  { k: 'Language', v: r.language },
+  { k: 'Updated', v: formatDate(r.updated) },
+  { k: 'Source', v: r.source },
+];
+const mentor = `${course.title} ${topic?.title ?? subject.title}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['LearningResource', 'DigitalDocument'],
+  name: r.title,
+  description: r.description ?? `${r.title}: free ${course.title} ${subject.title} notes.`,
+  url: new URL(`/notes/${r.id}/`, Astro.site).href,
+  encodingFormat: isPdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  contentSize: formatSize(r.sizeBytes),
+  inLanguage: r.language === 'Telugu' ? 'te' : 'en',
+  isAccessibleForFree: true,
+  dateModified: r.updated,
+  learningResourceType: isPdf ? 'Notes' : 'Presentation',
+  educationalLevel: r.classLevel ? `Class ${r.classLevel}` : course.fullTitle,
+  about: [course.fullTitle, subject.title, topic?.title].filter(Boolean),
+  keywords: topic?.tags.join(', ') || undefined,
+  publisher: { '@type': 'EducationalOrganization', name: 'Tirumal Sir General Studies' },
+  license: r.licence,
+};
+---
+<Base
+  title={`${r.title} | ${course.title} ${subject.title}`}
+  description={r.description ?? `Free ${isPdf ? 'PDF' : 'PPT'} notes: ${r.title}. ${course.fullTitle}, ${subject.title}.`}
+  section="library"
+  jsonLd={jsonLd}
+  mentorContext={mentor}
+>
+  <div class={`wrap note accent-${course.accent}`}>
+    <Breadcrumbs items={crumbs} />
+    <article class="sheet card" data-pagefind-body>
+      <div class:list={['ftype', isPdf ? 'is-pdf' : 'is-ppt']} aria-hidden="true" data-pagefind-ignore>
+        <Icon name={isPdf ? 'file' : 'slides'} size={30} />
+        <b>{isPdf ? 'PDF' : 'PPT'}</b>
+      </div>
+      <div class="sheet-body">
+        <p class="path" data-pagefind-meta="path" data-pagefind-ignore>
+          <span class="dot"></span>
+          {[course.title, r.classLevel ? `Class ${r.classLevel}` : null, subject.title, topic?.title].filter(Boolean).join(' › ')}
+        </p>
+        <h1 data-pagefind-meta="title">{r.title}</h1>
+        {r.description && <p class="desc">{r.description}</p>}
+        {topic && topic.tags.length > 0 && (
+          <p class="tags" data-pagefind-weight="2">{topic.tags.map((t) => <><span class="pill">{t}</span>{' '}</>)}</p>
+        )}
+        <div class="cta" data-pagefind-ignore>
+          {isPdf ? (
+            <a class="btn btn-primary" href={url} target="_blank" rel="noopener" data-track="open" data-resource={r.id}>
+              <Icon name="eye" /> Open PDF
+            </a>
+          ) : officeViewer ? (
+            <a class="btn btn-primary" href={officeViewer} target="_blank" rel="noopener" data-track="open" data-resource={r.id}>
+              <Icon name="eye" /> View slides
+            </a>
+          ) : null}
+          <a
+            class:list={['btn', !isPdf && !officeViewer && 'btn-primary']}
+            href={url}
+            download={r.storageKey.split('/').pop()}
+            data-track="download"
+            data-resource={r.id}
+          >
+            <Icon name="download" /> Download · {formatSize(r.sizeBytes)}
+          </a>
+          <ShareButton title={r.title} text={`${r.title}: free ${course.title} notes from TGS`} />
+        </div>
+        <dl class="facts" data-pagefind-ignore>
+          {facts.map((f) => (
+            <div><dt>{f.k}</dt><dd>{f.v}</dd></div>
+          ))}
+        </dl>
+        <p class="licence" data-pagefind-ignore><Icon name="shield" size={16} /> {r.licence}</p>
+      </div>
+      <span hidden data-pagefind-filter={`course:${course.title}`}></span>
+      <span hidden data-pagefind-filter={`type:${isPdf ? 'PDF' : 'PPT'}`}></span>
+    </article>
+
+    {related.length > 0 && (
+      <section class="mt-4" aria-labelledby="rel-h">
+        <div class="section-head">
+          <h2 id="rel-h">More in {subject.title}</h2>
+          <a href={subjectHref} class="more">See all <Icon name="arrow" size={16} /></a>
+        </div>
+        <ul class="res-list" role="list">
+          {related.map((x) => <ResourceRow r={x} />)}
+        </ul>
+      </section>
+    )}
+
+    <div class="mt-4"><MentorBanner context={mentor} title="Doubt in this topic?" /></div>
+  </div>
+</Base>
+
+<style>
+  .note { padding-top: 24px; }
+  .sheet { margin-top: 18px; padding: clamp(20px, 4vw, 36px); display: grid; gap: 20px; position: relative; overflow: hidden; }
+  .sheet::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--a); }
+  @media (min-width: 760px) { .sheet { grid-template-columns: auto 1fr; gap: 28px; } }
+  .ftype {
+    width: 76px; height: 92px; border-radius: 14px; display: grid; place-items: center; align-content: center; gap: 4px;
+  }
+  .ftype b { font-size: 0.8rem; letter-spacing: 0.08em; }
+  .is-pdf { background: var(--pdf-soft); color: var(--pdf); }
+  .is-ppt { background: var(--ppt-soft); color: var(--ppt); }
+  .sheet-body { display: grid; gap: 12px; min-width: 0; }
+  .path { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 650; color: var(--ink-3); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--a); flex: none; }
+  h1 { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.2rem); }
+  .desc { color: var(--ink-2); font-size: 1.04rem; max-width: 62ch; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  @media (max-width: 520px) { .cta :global(.btn) { flex: 1 1 100%; } }
+  .facts {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin-top: 8px;
+    background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  }
+  @media (min-width: 760px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+  .facts div { background: var(--surface); padding: 12px 14px; }
+  dt { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+  dd { margin: 2px 0 0; font-weight: 600; font-size: 0.95rem; }
+  .licence { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--ink-3); }
+  .more { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 0.92rem; color: var(--brand-text); text-decoration: none; }
+  .res-list { display: grid; gap: 10px; }
+</style>

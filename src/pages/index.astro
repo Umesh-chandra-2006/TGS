@@ -1,0 +1,243 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CourseCard from '../components/CourseCard.astro';
+import QuestionOfDay from '../components/QuestionOfDay.astro';
+import AlertItem from '../components/AlertItem.astro';
+import ResourceRow from '../components/ResourceRow.astro';
+import MentorBanner from '../components/MentorBanner.astro';
+import { courses, examCourses, ncert, alerts, latestResources, totals, resources } from '../lib/catalog';
+import { site } from '../config/site';
+
+const latest = latestResources(5);
+const ncertClasses = [6, 7, 8, 9, 10, 11, 12].map((n) => ({
+  n,
+  count: resources.filter((r) => r.course === 'ncert' && r.classLevel === n).length,
+}));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: site.fullName,
+    alternateName: site.name,
+    url: Astro.site?.href,
+    description: site.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: Astro.site?.href,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: new URL('/search/?q={query}', Astro.site).href.replace('%7Bquery%7D', '{query}'),
+      'query-input': 'required name=query',
+    },
+  },
+];
+---
+<Base section="home" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="live" aria-hidden="true"></span> Free · No sign-up · PDF and PPT</p>
+        <h1>Exam notes that open in <span class="hl">one tap</span>.</h1>
+        <p class="lead">
+          Topic-wise notes for SSC, SI, Constable, Railway, IB, Group 2 and NCERT Classes 6 to 12,
+          from {site.fullName}. Free to read and download.
+        </p>
+        <form class="search-box hero-search" action="/search/" method="get" role="search">
+          <Icon name="search" />
+          <label for="hero-q" class="sr-only">Search notes</label>
+          <input
+            id="hero-q"
+            name="q"
+            type="search"
+            placeholder="Search a topic, e.g. percentages, polity"
+            autocomplete="off"
+            enterkeyhint="search"
+            data-search-input
+          />
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <div class="picker">
+          <h2 class="picker-h">What are you preparing for?</h2>
+          <div class="chip-scroll">
+            {courses.map((c) => (
+              <a href={`/courses/${c.slug}/`} class={`chip accent-${c.accent}`}>
+                <span class="dot"></span>{c.title}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <QuestionOfDay compact />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="stats" role="list" aria-label="Library at a glance">
+      <li><b>{totals.resources}</b><span>notes files</span></li>
+      <li><b>{totals.courses}</b><span>courses</span></li>
+      <li><b>{totals.pdf}</b><span>PDFs · {totals.ppt} PPTs</span></li>
+      <li><b>0</b><span>sign-ups needed</span></li>
+    </ul>
+  </div>
+
+  <section class="section" aria-labelledby="courses-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 id="courses-h">Exam courses</h2>
+          <p>Every course is organised by subject, then topic, then file.</p>
+        </div>
+        <a href="/courses/" class="btn btn-sm hide-mobile">All courses <Icon name="arrow" /></a>
+      </div>
+      <div class="grid grid-courses">
+        {examCourses.map((c) => <CourseCard course={c} />)}
+      </div>
+    </div>
+  </section>
+
+  {ncert && (
+    <section class="section" aria-labelledby="ncert-h">
+      <div class="wrap">
+        <div class="ncert card accent-green">
+          <div class="ncert-copy">
+            <span class="eyebrow">Foundation</span>
+            <h2 id="ncert-h">NCERT, class by class</h2>
+            <p>Most general studies questions start from NCERT. Pick a class to see every subject's notes.</p>
+            <a href="/courses/ncert/" class="btn btn-sm">All NCERT subjects <Icon name="arrow" /></a>
+          </div>
+          <ul class="classes" role="list">
+            {ncertClasses.map(({ n, count }) => (
+              <li>
+                <a href={`/courses/ncert/class-${n}/`} class="cls">
+                  <span class="cls-label">Class</span>
+                  <b>{n}</b>
+                  <span class="cls-count">{count} files</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap two-col">
+      <div aria-labelledby="updates-h">
+        <div class="section-head">
+          <h2 id="updates-h">Latest updates</h2>
+          <a href="/updates/" class="link-more">All updates <Icon name="arrow" size={16} /></a>
+        </div>
+        <ul role="list" class="alert-list">
+          {alerts.slice(0, 4).map((a) => <AlertItem a={a} compact />)}
+        </ul>
+      </div>
+      <div aria-labelledby="new-h">
+        <div class="section-head">
+          <h2 id="new-h">Recently added</h2>
+          <a href="/library/?sort=new" class="link-more">Study library <Icon name="arrow" size={16} /></a>
+        </div>
+        <ul role="list" class="res-list">
+          {latest.map((r) => <ResourceRow r={r} showPath as="span" />)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <MentorBanner />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding-block: clamp(28px, 6vw, 72px) clamp(28px, 5vw, 56px);
+    border-bottom: 1px solid var(--line);
+  }
+  /* ruled notebook paper with a margin line, fading out */
+  .hero::before {
+    --margin-x: calc(max(var(--gutter), (100% - var(--wrap)) / 2) - 10px);
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(90deg, transparent var(--margin-x), color-mix(in srgb, var(--pdf) 30%, transparent) var(--margin-x), color-mix(in srgb, var(--pdf) 30%, transparent) calc(var(--margin-x) + 1.5px), transparent calc(var(--margin-x) + 1.5px)),
+      repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--brand) 9%, transparent) 31px 32px);
+    mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  }
+  .hero-grid { display: grid; gap: 28px; }
+  .hero-copy { display: grid; gap: 18px; align-content: start; min-width: 0; }
+  .hero-eyebrow { color: var(--brand-text); }
+  .live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+  h1 { max-width: 16ch; }
+  .hl {
+    background: linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--saffron) 55%, transparent) 62%);
+  }
+  .lead { font-size: clamp(1rem, 0.95rem + 0.3vw, 1.12rem); color: var(--ink-2); max-width: 54ch; }
+  .hero-search { margin-top: 4px; max-width: 560px; }
+  .hero-search .btn { flex: none; }
+  .picker { display: grid; gap: 10px; margin-top: 6px; min-width: 0; }
+  .picker-h { font-size: 0.9rem; font-weight: 700; color: var(--ink-2); letter-spacing: 0; }
+  @media (max-width: 520px) {
+    .hero-search .btn { width: 44px; padding: 0; font-size: 0; }
+    .hero-search .btn::after { content: '→'; font-size: 1.1rem; }
+  }
+  @media (min-width: 980px) {
+    .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(2, 1fr); margin-top: -1px;
+    background: var(--surface); border: 1px solid var(--line); border-top: 0;
+    border-radius: 0 0 var(--radius) var(--radius); overflow: hidden;
+  }
+  .stats li { display: grid; gap: 2px; padding: 16px 20px; border-top: 1px solid var(--line); }
+  .stats li:nth-child(odd) { border-right: 1px solid var(--line); }
+  .stats b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .stats span { font-size: 0.85rem; color: var(--ink-3); font-weight: 600; }
+  @media (min-width: 760px) {
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .stats li { border-right: 1px solid var(--line); }
+    .stats li:last-child { border-right: 0; }
+  }
+
+  .ncert {
+    display: grid; gap: 24px; padding: clamp(20px, 4vw, 36px); overflow: hidden;
+    background: linear-gradient(135deg, var(--a-soft), var(--surface) 70%);
+  }
+  .ncert-copy { display: grid; gap: 10px; justify-items: start; }
+  .ncert-copy .eyebrow { color: var(--a); }
+  .ncert-copy p { color: var(--ink-2); max-width: 46ch; }
+  .classes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (min-width: 560px) { .classes { grid-template-columns: repeat(7, 1fr); } }
+  .cls {
+    display: grid; justify-items: center; gap: 0; padding: 12px 6px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--line); text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 200ms var(--ease-out), border-color var(--t-hover) ease, box-shadow 200ms ease;
+  }
+  .cls:active { transform: scale(0.96); transition-duration: 120ms; }
+  @media (hover: hover) and (pointer: fine) {
+    .cls:hover { border-color: var(--a); transform: translateY(var(--lift)); box-shadow: var(--shadow-2); }
+    .cls:hover:active { transform: translateY(var(--lift)) scale(0.96); }
+  }
+  .cls b { font-size: 1.9rem; font-weight: 800; color: var(--a); line-height: 1.1; }
+  .cls-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+  .cls-count { font-size: 0.75rem; color: var(--ink-3); }
+  @media (min-width: 900px) { .ncert { grid-template-columns: 1fr 1.3fr; align-items: center; } }
+
+  .link-more {
+    display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 0.92rem;
+    color: var(--brand-text); text-decoration: none; white-space: nowrap; padding: 8px 0;
+  }
+  @media (hover: hover) and (pointer: fine) { .link-more:hover { text-decoration: underline; } }
+  .res-list { display: grid; gap: 10px; }
+</style>

@@ -1,0 +1,68 @@
+# Deploys on merge to main, and rebuilds daily (shortly after midnight IST) so the
+# question-of-the-day archive and dated pages stay current. Atomic: Cloudflare Pages keeps
+# every previous deployment, so a bad release is rolled back by promoting the last good one.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '35 18 * * *' # 00:05 IST
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      PUBLIC_FILES_BASE_URL: ${{ vars.PUBLIC_FILES_BASE_URL }}
+      PUBLIC_API_BASE_URL: ${{ vars.PUBLIC_API_BASE_URL }}
+      PUBLIC_WHATSAPP_NUMBER: ${{ vars.PUBLIC_WHATSAPP_NUMBER }}
+      PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+      PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # 1. Push any newly staged files to R2 first, so links work the moment pages go live.
+      #    Only the deploy pipeline holds R2 write access (HLD: tamper protection).
+      - name: Upload staged files to R2
+        if: hashFiles('uploads/**') != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          cd uploads
+          find . -type f | sed 's#^\./##' | while read -r key; do
+            case "$key" in *.pdf) ct=application/pdf;; *.pptx) ct=application/vnd.openxmlformats-officedocument.presentationml.presentation;; *) ct=application/vnd.ms-powerpoint;; esac
+            npx wrangler r2 object put "$R2_BUCKET/$key" --file "$key" --content-type "$ct" --remote
+          done
+
+      # 2. Build. Sample files in public/files are for local dev only and are not deployed.
+      - run: npm run build
+      - run: rm -rf dist/files
+      - run: npm run check:links
+      - run: npm run check:budget
+
+      # 3. Atomic deploy to Cloudflare Pages.
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.PAGES_PROJECT }} --branch=main

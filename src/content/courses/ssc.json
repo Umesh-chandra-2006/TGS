@@ -1,0 +1,52 @@
+{
+  "slug": "ssc",
+  "short": "SSC",
+  "title": "SSC",
+  "fullTitle": "Staff Selection Commission",
+  "group": "exam",
+  "order": 1,
+  "summary": "Notes for SSC CGL, CHSL, MTS and GD Constable: maths, reasoning, English and general awareness.",
+  "exams": ["CGL", "CHSL", "MTS", "GD Constable"],
+  "accent": "indigo",
+  "subjects": [
+    {
+      "slug": "quantitative-aptitude",
+      "title": "Quantitative Aptitude",
+      "order": 1,
+      "topics": [
+        { "slug": "number-system", "title": "Number System", "tags": ["divisibility", "HCF", "LCM"] },
+        { "slug": "percentages", "title": "Percentages", "tags": ["profit and loss", "shortcuts"] },
+        { "slug": "time-and-work", "title": "Time and Work", "tags": ["pipes and cisterns"] },
+        { "slug": "geometry", "title": "Geometry and Mensuration", "tags": ["triangles", "circles", "area"] }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "title": "General Intelligence and Reasoning",
+      "order": 2,
+      "topics": [
+        { "slug": "analogy-series", "title": "Analogy and Series", "tags": ["number series", "letter series"] },
+        { "slug": "coding-decoding", "title": "Coding and Decoding", "tags": [] },
+        { "slug": "blood-relations", "title": "Blood Relations and Directions", "tags": ["direction sense"] }
+      ]
+    },
+    {
+      "slug": "english",
+      "title": "English Language",
+      "order": 3,
+      "topics": [
+        { "slug": "grammar", "title": "Grammar and Error Spotting", "tags": ["tenses", "articles"] },
+        { "slug": "vocabulary", "title": "Vocabulary", "tags": ["synonyms", "antonyms", "idioms"] }
+      ]
+    },
+    {
+      "slug": "general-awareness",
+      "title": "General Awareness",
+      "order": 4,
+      "topics": [
+        { "slug": "static-gk", "title": "Static GK", "tags": ["awards", "books", "days"] },
+        { "slug": "general-science", "title": "General Science", "tags": ["physics", "chemistry", "biology"] }
+      ]
+    }
+  ]
+}

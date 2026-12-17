@@ -1,0 +1,172 @@
+---
+// F7: site search over titles, subjects and tags. Pagefind builds the index at deploy time and
+// runs entirely in the browser; no search server. Falls back to /data/resources.json in dev.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { courses } from '../lib/catalog';
+const suggestions = ['Percentages', 'Fundamental Rights', 'Reasoning', 'Class 10 Science', 'Indian Economy', 'Geometry'];
+---
+<Base title="Search notes" description="Search every TGS notes file by topic, subject or course." section="search" noindex>
+  <div class="wrap page-head narrow">
+    <Breadcrumbs items={[{ label: 'Search' }]} />
+    <h1 class="mt-2">Search notes</h1>
+    <form class="search-box big" role="search" action="/search/" method="get" data-form>
+      <Icon name="search" />
+      <label for="q" class="sr-only">Search notes</label>
+      <input id="q" name="q" type="search" placeholder="Topic, subject or exam" autocomplete="off" enterkeyhint="search" autofocus data-search-input />
+      <button type="button" class="btn btn-ghost btn-icon clear" aria-label="Clear search" data-clear hidden><Icon name="x" /></button>
+    </form>
+    <div class="chip-row filters" role="group" aria-label="Result type" data-filter hidden>
+      <button type="button" class="chip" aria-pressed="true" data-value="">All</button>
+      <button type="button" class="chip" aria-pressed="false" data-value="PDF">PDF</button>
+      <button type="button" class="chip" aria-pressed="false" data-value="PPT">PPT</button>
+    </div>
+  </div>
+
+  <div class="wrap narrow">
+    <p class="status" aria-live="polite" data-status></p>
+    <ul role="list" class="results" data-results></ul>
+
+    <div class="start" data-start>
+      <h2>Popular searches</h2>
+      <div class="chip-row">
+        {suggestions.map((s) => <a class="chip" href={`/search/?q=${encodeURIComponent(s)}`}>{s}</a>)}
+      </div>
+      <h2 class="mt-4">Or browse a course</h2>
+      <div class="chip-row">
+        {courses.map((c) => <a class={`chip accent-${c.accent}`} href={`/courses/${c.slug}/`}><span class="dot"></span>{c.title}</a>)}
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  type Hit = { url: string; title: string; path: string; excerpt: string; type: string };
+  const input = document.querySelector<HTMLInputElement>('#q')!;
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const list = document.querySelector<HTMLElement>('[data-results]')!;
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
+  const start = document.querySelector<HTMLElement>('[data-start]')!;
+  const clear = document.querySelector<HTMLButtonElement>('[data-clear]')!;
+  const filterBar = document.querySelector<HTMLElement>('[data-filter]')!;
+  let typeFilter = '';
+  let pagefind: any = null;
+  let fallback: any[] | null = null;
+  let seq = 0;
+
+  async function engine() {
+    if (pagefind !== null || fallback !== null) return;
+    try {
+      const path = '/pagefind/pagefind.js';
+      pagefind = await import(/* @vite-ignore */ path);
+      await pagefind.options({ excerptLength: 18 });
+      pagefind.init();
+    } catch {
+      pagefind = false;
+      fallback = await fetch('/data/resources.json').then((r) => r.json()).catch(() => []);
+    }
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  async function run(q: string): Promise<Hit[]> {
+    await engine();
+    if (pagefind) {
+      const res = await pagefind.search(q, typeFilter ? { filters: { type: typeFilter } } : {});
+      const data = await Promise.all(res.results.slice(0, 30).map((r: any) => r.data()));
+      return data.map((d: any) => ({
+        url: d.url,
+        title: d.meta?.title ?? d.url,
+        path: d.meta?.path ?? '',
+        excerpt: d.excerpt ?? '',
+        type: d.filters?.type?.[0] ?? '',
+      }));
+    }
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return (fallback ?? [])
+      .filter((r) => (!typeFilter || r.type.toUpperCase() === typeFilter) && terms.every((t) => `${r.title} ${r.path} ${r.tags.join(' ')}`.toLowerCase().includes(t)))
+      .slice(0, 30)
+      .map((r) => ({ url: r.url, title: r.title, path: r.path, excerpt: '', type: r.type.toUpperCase() }));
+  }
+
+  function render(hits: Hit[], q: string) {
+    list.innerHTML = hits
+      .map((h) => {
+        const t = h.type === 'PDF' ? 'pdf' : h.type === 'PPT' ? 'ppt' : 'page';
+        const label = t === 'page' ? 'Page' : h.type;
+        return `<li><a class="hit" href="${esc(h.url)}">
+          <span class="ft ft-${t}">${label}</span>
+          <span class="hit-text">
+            ${h.path ? `<span class="hit-path">${esc(h.path)}</span>` : ''}
+            <span class="hit-title">${esc(h.title)}</span>
+            ${h.excerpt ? `<span class="hit-ex">${h.excerpt}</span>` : ''}
+          </span></a></li>`;
+      })
+      .join('');
+    status.textContent = q ? (hits.length ? `${hits.length}${hits.length === 30 ? '+' : ''} results for “${q}”` : `No results for “${q}”. Try a shorter word or a subject name.`) : '';
+  }
+
+  async function search() {
+    const q = input.value.trim();
+    const my = ++seq;
+    clear.hidden = !q;
+    start.hidden = !!q;
+    filterBar.hidden = !q;
+    const url = new URL(location.href);
+    if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    if (!q) { render([], ''); return; }
+    const hits = await run(q);
+    if (my === seq) render(hits, q);
+  }
+
+  let t: number | undefined;
+  input.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(search, 150); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); search(); });
+  clear.addEventListener('click', () => { input.value = ''; input.focus(); search(); });
+  filterBar.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('button');
+    if (!b) return;
+    typeFilter = b.dataset.value ?? '';
+    filterBar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    search();
+  });
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (input.value) search();
+  else engine();
+</script>
+
+<style>
+  .narrow { max-width: 820px; }
+  .big { margin-top: 18px; }
+  .big input { font-size: 1.08rem; min-height: 48px; }
+  .clear { width: 40px; min-height: 40px; }
+  .filters { margin-top: 14px; }
+  .filters .chip { min-height: 34px; font-size: 0.86rem; }
+  .status { color: var(--ink-2); font-size: 0.92rem; margin-bottom: 12px; min-height: 1.4em; }
+  .results { display: grid; gap: 10px; }
+  .results :global(.hit) {
+    display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--t-press) var(--ease-out), border-color var(--t-hover) ease, box-shadow 200ms ease;
+  }
+  .results :global(.hit:active) { transform: scale(var(--press-big)); }
+  @media (hover: hover) and (pointer: fine) {
+    .results :global(.hit:hover) { border-color: var(--line-strong); box-shadow: var(--shadow-1); }
+  }
+  .results :global(.ft) {
+    flex: none; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center;
+    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .results :global(.ft-pdf) { background: var(--pdf-soft); color: var(--pdf); }
+  .results :global(.ft-ppt) { background: var(--ppt-soft); color: var(--ppt); }
+  .results :global(.ft-page) { background: var(--brand-soft); color: var(--brand-text); }
+  .results :global(.hit-text) { display: grid; gap: 3px; min-width: 0; }
+  .results :global(.hit-path) { font-size: 0.76rem; font-weight: 650; color: var(--ink-3); }
+  .results :global(.hit-title) { font-weight: 700; color: var(--ink); }
+  .results :global(.hit-ex) { font-size: 0.88rem; color: var(--ink-2); }
+  .results :global(mark) { background: var(--saffron-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .start h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 12px; }
+</style>

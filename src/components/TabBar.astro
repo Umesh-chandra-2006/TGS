@@ -1,0 +1,45 @@
+---
+// Bottom tab bar on phones: the five places a student goes, one thumb tap away.
+import Icon from './Icon.astro';
+interface Props { section?: string }
+const { section } = Astro.props;
+const tabs = [
+  { href: '/', label: 'Home', key: 'home', icon: 'home' },
+  { href: '/courses/', label: 'Courses', key: 'courses', icon: 'grid' },
+  { href: '/library/', label: 'Library', key: 'library', icon: 'library' },
+  { href: '/updates/', label: 'Updates', key: 'updates', icon: 'bell' },
+  { href: '/practice/', label: 'Daily Q', key: 'practice', icon: 'target' },
+] as const;
+---
+<nav class="tabbar hide-desktop" aria-label="Quick">
+  {tabs.map((t) => (
+    <a href={t.href} aria-current={section === t.key ? 'page' : undefined}>
+      <Icon name={t.icon} size={22} />
+      <span>{t.label}</span>
+    </a>
+  ))}
+</nav>
+<style>
+  .tabbar {
+    position: fixed; inset: auto 0 0 0; z-index: 45;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    height: var(--tabbar-h); padding-bottom: env(safe-area-inset-bottom);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+  }
+  .tabbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    text-decoration: none; color: var(--ink-3); font-size: 0.7rem; font-weight: 650;
+    position: relative; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: color var(--t-hover) ease;
+  }
+  .tabbar a :global(svg) { transition: transform var(--t-press) var(--ease-out); }
+  .tabbar a:active :global(svg) { transform: scale(0.9); }
+  .tabbar a[aria-current='page'] { color: var(--brand-text); }
+  .tabbar a[aria-current='page']::before {
+    content: ''; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+    background: var(--brand);
+  }
+  @media (min-width: 860px) { .tabbar { display: none; } }
+</style>

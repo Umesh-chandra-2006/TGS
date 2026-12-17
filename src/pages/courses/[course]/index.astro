@@ -1,0 +1,197 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CourseHero from '../../../components/CourseHero.astro';
+import Icon from '../../../components/Icon.astro';
+import ResourceRow from '../../../components/ResourceRow.astro';
+import MentorBanner from '../../../components/MentorBanner.astro';
+import { courses, resourcesFor, countFor, classBands, type Course } from '../../../lib/catalog';
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { course: course.slug }, props: { course } }));
+}
+interface Props { course: Course }
+const { course } = Astro.props;
+const all = resourcesFor(course.slug);
+const recent = [...all].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 5);
+const isNcert = course.group === 'ncert';
+const topicCount = course.subjects.reduce((n, s) => n + s.topics.length, 0);
+const site = Astro.site!;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: `${course.fullTitle} notes`,
+  description: course.summary,
+  provider: { '@type': 'EducationalOrganization', name: 'Tirumal Sir General Studies', sameAs: site.href },
+  isAccessibleForFree: true,
+  inLanguage: 'en',
+  hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT0S' },
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR', category: 'Free' },
+};
+---
+<Base
+  title={`${course.title} notes`}
+  description={`Free ${course.fullTitle} notes: ${course.summary}`}
+  section="courses"
+  jsonLd={jsonLd}
+  mentorContext={course.fullTitle}
+>
+  <CourseHero
+    course={course}
+    crumbs={[{ label: 'Courses', href: '/courses/' }, { label: course.title }]}
+    title={course.fullTitle}
+    kicker={isNcert ? 'School foundation' : course.exams.join(' · ')}
+    lead={course.summary}
+    stats={[
+      { value: course.subjects.length, label: 'subjects' },
+      ...(isNcert ? [{ value: 7, label: 'classes' }] : [{ value: topicCount, label: 'topics' }]),
+      { value: all.length, label: 'files' },
+    ]}
+  />
+
+  <div class={`accent-${course.accent}`}>
+  {isNcert ? (
+    <>
+      <section class="section" aria-labelledby="cls-h">
+        <div class="wrap">
+          <h2 id="cls-h" class="mb">Pick your class</h2>
+          <ul class="classes" role="list">
+            {[6, 7, 8, 9, 10, 11, 12].map((n) => (
+              <li>
+                <a href={`/courses/ncert/class-${n}/`} class="cls card card-link">
+                  <span class="cls-label">Class</span>
+                  <b>{n}</b>
+                  <span class="cls-count">{all.filter((r) => r.classLevel === n).length} files</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="subj-h">
+        <div class="wrap">
+          <h2 id="subj-h" class="mb">Or browse by subject</h2>
+          <div class="bands">
+            {classBands.map((band) => {
+              const subs = course.subjects.filter((s) => s.classes?.some((c) => (band.classes as readonly number[]).includes(c)));
+              return (
+                <div class="band card">
+                  <h3>{band.label}</h3>
+                  <ul role="list">
+                    {subs.map((s) => (
+                      <li>
+                        <a href={`/courses/ncert/${s.slug}/`} class="subj-link">
+                          <span>{s.title}</span>
+                          <Icon name="chevron" size={18} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </>
+  ) : (
+    <section class="section" aria-labelledby="subj-h">
+      <div class="wrap">
+        <h2 id="subj-h" class="mb">Subjects</h2>
+        <div class="subjects">
+          {course.subjects.map((s, i) => (
+            <article class="subject card">
+              <a href={`/courses/${course.slug}/${s.slug}/`} class="subject-head">
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="subject-title">
+                  <h3>{s.title}</h3>
+                  <span class="muted">{s.topics.length} topics · {countFor(course.slug, s.slug)} files</span>
+                </span>
+                <Icon name="arrow" class="go" />
+              </a>
+              {s.topics.length > 0 && (
+                <ul class="topics" role="list">
+                  {s.topics.map((t) => (
+                    <li>
+                      <a href={`/courses/${course.slug}/${s.slug}/#${t.slug}`}>
+                        {t.title}
+                        <span class="n">{resourcesFor(course.slug, s.slug, t.slug).length}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {recent.length > 0 && (
+    <section class="section" aria-labelledby="recent-h">
+      <div class="wrap">
+        <h2 id="recent-h" class="mb">Recently updated in {course.title}</h2>
+        <ul class="res-list" role="list">
+          {recent.map((r) => <ResourceRow r={r} showPath />)}
+        </ul>
+      </div>
+    </section>
+  )}
+  </div>
+
+  <section class="section">
+    <div class="wrap"><MentorBanner context={course.fullTitle} /></div>
+  </section>
+</Base>
+
+<style>
+  .mb { margin-bottom: 16px; }
+  .subjects { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+  .subject { overflow: hidden; }
+  .subject-head {
+    display: flex; align-items: center; gap: 14px; padding: 18px; text-decoration: none;
+    border-bottom: 1px solid var(--line); -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--t-hover) ease;
+  }
+  .subject-head:active { background: var(--surface-2); }
+  @media (hover: hover) and (pointer: fine) {
+    .subject-head:hover { background: var(--surface-2); }
+    .subject-head:hover :global(.go) { transform: translateX(3px); color: var(--a); }
+    .topics a:hover { background: var(--surface-2); color: var(--ink); }
+    .topics a:hover .n { background: var(--surface); }
+    .subj-link:hover { color: var(--a); }
+  }
+  .num {
+    flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    background: var(--a-soft); color: var(--a); font-weight: 800; font-size: 0.9rem;
+  }
+  .subject-title { flex: 1; display: grid; gap: 2px; }
+  .subject-title .muted { font-size: 0.84rem; }
+  :global(.go) { color: var(--ink-3); transition: transform 200ms var(--ease-out), color var(--t-hover) ease; flex: none; }
+  .topics { padding: 6px 8px 10px; }
+  .topics a {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 10px 10px; border-radius: 10px; text-decoration: none; color: var(--ink-2); font-size: 0.94rem; font-weight: 550;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+  }
+  .topics a:active { transform: scale(var(--press-big)); background: var(--surface-2); }
+  .n { font-size: 0.78rem; font-weight: 700; color: var(--ink-3); background: var(--surface-2); border-radius: 999px; padding: 1px 8px; }
+
+  .classes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (min-width: 640px) { .classes { grid-template-columns: repeat(7, 1fr); } }
+  .cls { display: grid; justify-items: center; padding: 16px 6px; }
+  .cls b { font-size: 2.1rem; font-weight: 800; color: var(--a); line-height: 1.1; }
+  .cls-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+  .cls-count { font-size: 0.78rem; color: var(--ink-3); }
+  .bands { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .band { padding: 18px; }
+  .band h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--a); margin-bottom: 8px; }
+  .subj-link {
+    display: flex; justify-content: space-between; align-items: center; padding: 11px 4px; text-decoration: none;
+    font-weight: 600; border-bottom: 1px solid var(--line); color: var(--ink);
+    transition: color var(--t-hover) ease;
+  }
+  li:last-child .subj-link { border-bottom: 0; }
+  .res-list { display: grid; gap: 10px; }
+</style>

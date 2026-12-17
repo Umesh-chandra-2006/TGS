@@ -1,0 +1,49 @@
+{
+  "slug": "group-2",
+  "short": "G2",
+  "title": "Group 2",
+  "fullTitle": "State Public Service Commission Group 2",
+  "group": "exam",
+  "order": 6,
+  "summary": "Paper-wise notes for Group 2 services: general studies, history, polity, economy and state-specific topics.",
+  "exams": ["Paper I", "Paper II", "Paper III", "Paper IV"],
+  "accent": "amber",
+  "subjects": [
+    {
+      "slug": "general-studies-mental-ability",
+      "title": "General Studies and Mental Ability",
+      "order": 1,
+      "topics": [
+        { "slug": "logical-reasoning", "title": "Logical Reasoning and Data Analysis", "tags": [] },
+        { "slug": "environment", "title": "Environment and Disaster Management", "tags": ["ecology", "climate change"] }
+      ]
+    },
+    {
+      "slug": "history-culture",
+      "title": "History and Cultural Heritage",
+      "order": 2,
+      "topics": [
+        { "slug": "ancient-medieval", "title": "Ancient and Medieval India", "tags": [] },
+        { "slug": "regional-history", "title": "Regional History and Culture", "tags": ["dynasties", "movements"] }
+      ]
+    },
+    {
+      "slug": "polity-society",
+      "title": "Polity and Society",
+      "order": 3,
+      "topics": [
+        { "slug": "constitution", "title": "Indian Constitution", "tags": ["preamble", "amendments"] },
+        { "slug": "social-issues", "title": "Social Structure and Public Policy", "tags": [] }
+      ]
+    },
+    {
+      "slug": "economy-development",
+      "title": "Economy and Development",
+      "order": 4,
+      "topics": [
+        { "slug": "indian-economy", "title": "Indian Economy", "tags": ["planning", "GDP", "inflation"] },
+        { "slug": "state-economy", "title": "State Economy and Schemes", "tags": ["welfare schemes"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../config/site';
+import { totals } from '../lib/catalog';
+---
+<Base title="About TGS" description={`About ${site.fullName}: free exam notes with no sign-up.`} section="about">
+  <div class="wrap page-head">
+    <Breadcrumbs items={[{ label: 'About' }]} />
+    <h1 class="mt-2">About TGS</h1>
+    <p class="lead">{site.fullName} shares exam notes for free, so any student with a phone and a data connection can prepare well.</p>
+  </div>
+  <div class="wrap prose">
+    <h2>What you get</h2>
+    <ul>
+      <li>{totals.resources} notes files across {totals.courses} courses, organised by subject and topic.</li>
+      <li>PDF notes you can open in the browser, and class slides (PPT) you can download.</li>
+      <li>Exam alerts, current affairs and one practice question every day.</li>
+      <li>A mentor on WhatsApp when you are stuck.</li>
+    </ul>
+    <h2>Why there is no sign-up</h2>
+    <p>Notes should be one tap away. There are no accounts, passwords or payments on this site, so there is nothing to forget and nothing of yours for us to store.</p>
+
+    <h2 id="copyright">Copyright and takedown</h2>
+    <p>Each file lists its source and licence. Notes are free for personal study; please do not resell them or upload them elsewhere as your own.</p>
+    <p>If you believe a file uses your work without permission, write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> with the file link and details of your work. We review every request and remove the file while we check.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about the site: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. Doubts about your preparation: <a href="/mentor/">ask a mentor</a>.</p>
+  </div>
+</Base>

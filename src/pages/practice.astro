@@ -1,0 +1,103 @@
+---
+// F5: question of the day, plus an archive of earlier questions to revise.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import QuestionOfDay from '../components/QuestionOfDay.astro';
+import Icon from '../components/Icon.astro';
+import { questions, getCourse, formatDate } from '../lib/catalog';
+import { site } from '../config/site';
+
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: site.timeZone }).format(new Date());
+// Archive: questions dated before today at build time. The page is rebuilt daily by CI.
+const past = questions.filter((q) => q.date < today).reverse();
+const letters = ['A', 'B', 'C', 'D'];
+---
+<Base
+  title="Question of the day"
+  description="One exam-style MCQ every day with answer and explanation, for SSC, police, railway, IB, Group 2 and NCERT revision."
+  section="practice"
+>
+  <div class="wrap page-head">
+    <Breadcrumbs items={[{ label: 'Question of the day' }]} />
+    <h1 class="mt-2">Question of the day</h1>
+    <p class="lead">One question a day, with a clear explanation. Answer it to build your streak; your answers stay on this device only.</p>
+  </div>
+
+  <div class="wrap layout">
+    <div class="today"><QuestionOfDay /></div>
+
+    <section aria-labelledby="past-h" class="past">
+      <div class="section-head">
+        <div>
+          <h2 id="past-h">Earlier questions</h2>
+          <p>Try each one before you open the answer.</p>
+        </div>
+      </div>
+      {past.length ? (
+        <ol role="list" class="archive">
+          {past.map((q) => {
+            const c = q.course ? getCourse(q.course) : undefined;
+            return (
+              <li class="card item" data-qdate={q.date}>
+                <p class="meta">
+                  <span><Icon name="calendar" size={14} /> {formatDate(q.date)}</span>
+                  {c && <span class={`tag accent-${c.accent}`}>{c.title}</span>}
+                  {q.subject && <span>{q.subject}</span>}
+                </p>
+                <h3>{q.stem}</h3>
+                <ol role="list" class="opts">
+                  {q.options.map((o, i) => <li><b>{letters[i]}</b> {o}</li>)}
+                </ol>
+                <details>
+                  <summary>Show answer</summary>
+                  <div class="enter">
+                    <p class="ans"><Icon name="check" size={16} /> {letters[q.answer]}. {q.options[q.answer]}</p>
+                    <p class="exp">{q.explanation}</p>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p class="empty">Earlier questions will appear here from tomorrow.</p>
+      )}
+    </section>
+  </div>
+</Base>
+
+<script>
+  // Hide archive entries that are not in the past by Indian time (the page may be older than today).
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  document.querySelectorAll<HTMLElement>('[data-qdate]').forEach((el) => { if (el.dataset.qdate! >= today) el.hidden = true; });
+</script>
+
+<style>
+  .layout { display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 980px) {
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; }
+    .today { position: sticky; top: calc(var(--header-h) + 24px); }
+  }
+  .archive { display: grid; gap: 12px; }
+  .item { padding: 18px; display: grid; gap: 10px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.8rem; color: var(--ink-3); font-weight: 600; }
+  .meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .tag { padding: 2px 8px; border-radius: 999px; background: var(--a-soft); color: var(--a) !important; font-weight: 700; }
+  h3 { font-size: 1.02rem; line-height: 1.4; }
+  .opts { display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); font-size: 0.93rem; color: var(--ink-2); }
+  .opts b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-2); font-size: 0.75rem; margin-right: 6px; }
+  details { border-top: 1px solid var(--line); padding-top: 8px; }
+  summary {
+    cursor: pointer; font-weight: 650; color: var(--brand-text); padding: 6px 0; width: fit-content;
+    list-style: none; display: inline-flex; align-items: center; gap: 6px; -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg); transition: transform 200ms var(--ease-out); margin-right: 2px;
+  }
+  details[open] summary::before { transform: rotate(45deg); }
+  details[open] summary { color: var(--ink-3); }
+  .ans { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ok); margin-top: 6px; }
+  .exp { color: var(--ink-2); font-size: 0.94rem; margin-top: 4px; }
+</style>

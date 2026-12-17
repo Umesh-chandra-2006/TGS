@@ -1,0 +1,113 @@
+---
+import Icon from './Icon.astro';
+import { fileUrl, formatSize, formatDate, subjectOf, type Resource } from '../lib/catalog';
+
+interface Props {
+  r: Resource;
+  /** Show course and subject on the row (library, search, home). */
+  showPath?: boolean;
+  /** Heading level for the title, for a sensible document outline. */
+  as?: 'h3' | 'h4' | 'span';
+}
+const { r, showPath = false, as: Tag = 'h3' } = Astro.props;
+const { course, subject, topic } = subjectOf(r);
+const url = fileUrl(r);
+const isPdf = r.type === 'pdf';
+const absolute = /^https?:\/\//.test(url);
+const officeViewer = !isPdf && absolute ? `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}` : '';
+const isNew = Date.now() - new Date(r.updated + 'T00:00:00Z').getTime() < 14 * 86400000;
+const pathLabel = [course.title, r.classLevel ? `Class ${r.classLevel}` : null, subject.title, topic?.title]
+  .filter(Boolean)
+  .join(' › ');
+const fileName = r.storageKey.split('/').pop();
+---
+<li
+  class="res"
+  data-res
+  data-type={r.type}
+  data-course={r.course}
+  data-subject={r.subject}
+  data-class={r.classLevel ?? ''}
+  data-lang={r.language}
+  data-updated={r.updated}
+  data-text={`${r.title} ${pathLabel} ${topic?.tags.join(' ') ?? ''}`.toLowerCase()}
+>
+  <a class="res-main" href={`/notes/${r.id}/`}>
+    <span class:list={['ftype', isPdf ? 'is-pdf' : 'is-ppt']} aria-hidden="true" data-pagefind-ignore>
+      <Icon name={isPdf ? 'file' : 'slides'} size={18} />
+      <b>{isPdf ? 'PDF' : 'PPT'}</b>
+    </span>
+    <span class="res-text">
+      {showPath && <span class="res-path">{pathLabel}</span>}
+      <Tag class="res-title">{r.title}</Tag>
+      <span class="res-meta" data-pagefind-ignore>
+        <span class="sr-only">{isPdf ? 'PDF' : 'PowerPoint'} file,</span>
+        {r.pages && <span>{r.pages} {isPdf ? 'pages' : 'slides'}</span>}
+        <span>{formatSize(r.sizeBytes)}</span>
+        <span>Updated {formatDate(r.updated)}</span>
+        {r.language !== 'English' && <span class="pill">{r.language}</span>}
+        {isNew && <span class="pill pill-new">New</span>}
+      </span>
+    </span>
+  </a>
+  <div class="res-actions" data-pagefind-ignore>
+    {isPdf ? (
+      <a class="btn btn-sm btn-primary" href={url} target="_blank" rel="noopener" data-track="open" data-resource={r.id}>
+        <Icon name="eye" /> Open
+      </a>
+    ) : officeViewer ? (
+      <a class="btn btn-sm btn-primary" href={officeViewer} target="_blank" rel="noopener" data-track="open" data-resource={r.id}>
+        <Icon name="eye" /> View
+      </a>
+    ) : null}
+    <a
+      class:list={['btn btn-sm', !isPdf && !officeViewer ? 'btn-primary' : 'btn-icon']}
+      href={url}
+      download={fileName}
+      data-track="download"
+      data-resource={r.id}
+      aria-label={`Download ${r.title} (${formatSize(r.sizeBytes)})`}
+    >
+      <Icon name="download" />
+      {!isPdf && !officeViewer && <span>Download</span>}
+    </a>
+  </div>
+</li>
+
+<style>
+  .res {
+    display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    transition: border-color var(--t-hover) ease, box-shadow 200ms ease;
+  }
+  .res-main {
+    display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; text-decoration: none; border-radius: 10px;
+    -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) var(--ease-out);
+  }
+  .res-main:active { transform: scale(var(--press-big)); }
+  @media (hover: hover) and (pointer: fine) {
+    .res:hover { border-color: var(--line-strong); box-shadow: var(--shadow-1); }
+    .res-main:hover .res-title { text-decoration: underline; text-decoration-color: var(--line-strong); }
+  }
+  .ftype {
+    flex: none; width: 46px; height: 52px; border-radius: 10px; display: grid; place-items: center;
+    align-content: center; gap: 1px;
+  }
+  .ftype b { font-size: 0.62rem; letter-spacing: 0.06em; }
+  .is-pdf { background: var(--pdf-soft); color: var(--pdf); }
+  .is-ppt { background: var(--ppt-soft); color: var(--ppt); }
+  .res-text { display: grid; gap: 3px; min-width: 0; }
+  .res-path { font-size: 0.76rem; font-weight: 650; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-title { font-size: 0.98rem; font-weight: 680; line-height: 1.3; color: var(--ink); letter-spacing: -0.005em; }
+  .res-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.8rem; color: var(--ink-3); }
+  .res-meta > span:not(.pill):not(.sr-only) + span:not(.pill)::before { content: '·'; margin-right: 12px; color: var(--line-strong); }
+  .res-meta .pill { height: 20px; font-size: 0.7rem; }
+  .res-actions { display: flex; gap: 6px; flex: none; }
+  .res-actions .btn-icon { width: 36px; }
+  @media (max-width: 600px) {
+    .res { flex-wrap: wrap; padding: 12px; }
+    .res-actions { width: 100%; padding-left: 60px; }
+    .res-actions .btn-primary { flex: 1; }
+    .res-actions .btn-icon { width: 44px; min-height: 36px; }
+  }
+</style>

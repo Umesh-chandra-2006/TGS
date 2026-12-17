@@ -1,0 +1,69 @@
+---
+// F6: mentor contact through WhatsApp click-to-chat, prefilled with the course name.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { courses, whatsappLink } from '../lib/catalog';
+const general = whatsappLink();
+const steps = [
+  { t: 'Pick your course', d: 'Tap the course you are preparing for, so the mentor knows the syllabus.' },
+  { t: 'WhatsApp opens', d: 'Your own WhatsApp app opens with a message ready. Add your doubt, a photo of the question if you like.' },
+  { t: 'A mentor replies', d: 'TGS mentors reply on WhatsApp. Nothing is stored on this website.' },
+];
+---
+<Base title="Ask a mentor" description="Message a TGS mentor on WhatsApp about your exam preparation. Free, no sign-up." section="mentor">
+  <div class="wrap page-head">
+    <Breadcrumbs items={[{ label: 'Mentor support' }]} />
+    <h1 class="mt-2">Ask a mentor</h1>
+    <p class="lead">Stuck on a topic or unsure where to start? Message a TGS mentor on WhatsApp. It is free, and the chat stays between you and TGS.</p>
+  </div>
+
+  <div class="wrap">
+    <ol class="steps" role="list">
+      {steps.map((s, i) => (
+        <li class="card"><span class="n">{i + 1}</span><h2>{s.t}</h2><p>{s.d}</p></li>
+      ))}
+    </ol>
+
+    {general ? (
+      <section class="mt-4" aria-labelledby="pick-h">
+        <h2 id="pick-h" class="h">Choose your course</h2>
+        <ul class="grid list" role="list">
+          {courses.map((c) => (
+            <li>
+              <a class={`pick card card-link accent-${c.accent}`} href={whatsappLink(c.fullTitle)} target="_blank" rel="noopener" data-track="mentor">
+                <span class="badge">{c.short}</span>
+                <span class="txt"><b>{c.title}</b><small>{c.fullTitle}</small></span>
+                <Icon name="whatsapp" size={22} class="wa" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-3"><a class="btn btn-wa" href={general} target="_blank" rel="noopener" data-track="mentor"><Icon name="whatsapp" /> General question</a></p>
+      </section>
+    ) : (
+      <p class="empty mt-4">Mentor chat is not set up yet.</p>
+    )}
+
+    <aside class="note card mt-4">
+      <Icon name="info" />
+      <p>Please be respectful and keep questions about exam preparation. Mentors cannot share exam papers or answer keys before they are officially released.</p>
+    </aside>
+  </div>
+</Base>
+<style>
+  .steps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .steps li { padding: 18px; display: grid; gap: 6px; }
+  .n { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-text); font-weight: 800; }
+  .steps h2 { font-size: 1.02rem; margin-top: 6px; }
+  .steps p { color: var(--ink-2); font-size: 0.93rem; }
+  .h { font-size: 1.2rem; margin-bottom: 14px; }
+  .list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+  .pick { display: flex; align-items: center; gap: 14px; padding: 14px; }
+  .badge { min-width: 44px; height: 44px; padding: 0 8px; border-radius: 12px; display: grid; place-items: center; background: var(--a-soft); color: var(--a); font-weight: 800; font-size: 0.85rem; }
+  .txt { flex: 1; display: grid; min-width: 0; }
+  .txt small { color: var(--ink-3); font-size: 0.82rem; }
+  :global(.wa) { color: var(--wa); flex: none; }
+  .note { display: flex; gap: 12px; padding: 16px 18px; color: var(--ink-2); font-size: 0.93rem; }
+  .note :global(svg) { flex: none; color: var(--ink-3); margin-top: 2px; }
+</style>

@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { courses } from '../lib/catalog';
+---
+<Base title="Page not found" noindex>
+  <div class="wrap nf">
+    <p class="code">404</p>
+    <h1>This page is not here</h1>
+    <p class="lead">The file may have moved to a new topic. Search for it, or pick your course.</p>
+    <form class="search-box" action="/search/" method="get" role="search">
+      <Icon name="search" />
+      <label for="nf-q" class="sr-only">Search notes</label>
+      <input id="nf-q" name="q" type="search" placeholder="Search notes" data-search-input />
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <div class="chip-row">
+      {courses.map((c) => <a class={`chip accent-${c.accent}`} href={`/courses/${c.slug}/`}><span class="dot"></span>{c.title}</a>)}
+    </div>
+  </div>
+</Base>
+<style>
+  .nf { display: grid; gap: 16px; justify-items: start; padding-block: clamp(40px, 8vw, 96px); max-width: 640px; }
+  .code { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.1em; color: var(--saffron-text); }
+  .lead { color: var(--ink-2); }
+  .search-box { width: 100%; }
+</style>

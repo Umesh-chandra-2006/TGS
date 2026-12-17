@@ -1,0 +1,68 @@
+---
+// Chip filters for file type and language. Works on any [data-res] rows inside the
+// nearest [data-filter-scope]; hides [data-group] sections that end up empty.
+import type { Resource } from '../lib/catalog';
+interface Props { items: Resource[]; label?: string }
+const { items, label = 'Filter files' } = Astro.props;
+const pdf = items.filter((r) => r.type === 'pdf').length;
+const ppt = items.length - pdf;
+const langs = [...new Set(items.map((r) => r.language))];
+---
+<div class="filterbar" role="group" aria-label={label} data-filterbar data-pagefind-ignore>
+  <div class="chip-row" data-filter-key="type">
+    <button type="button" class="chip" aria-pressed="true" data-value="">All <span class="c">{items.length}</span></button>
+    {pdf > 0 && <button type="button" class="chip" aria-pressed="false" data-value="pdf">PDF <span class="c">{pdf}</span></button>}
+    {ppt > 0 && <button type="button" class="chip" aria-pressed="false" data-value="ppt">PPT <span class="c">{ppt}</span></button>}
+  </div>
+  {langs.length > 1 && (
+    <div class="chip-row" data-filter-key="lang">
+      <button type="button" class="chip" aria-pressed="true" data-value="">All languages</button>
+      {langs.map((l) => <button type="button" class="chip" aria-pressed="false" data-value={l}>{l}</button>)}
+    </div>
+  )}
+  <p class="sr-only" aria-live="polite" data-filter-status></p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filterbar]').forEach((bar) => {
+    const scope = bar.closest<HTMLElement>('[data-filter-scope]') ?? document.body;
+    const state: Record<string, string> = {};
+    const apply = () => {
+      let shown = 0;
+      scope.querySelectorAll<HTMLElement>('[data-res]').forEach((row) => {
+        const ok = (!state.type || row.dataset.type === state.type) && (!state.lang || row.dataset.lang === state.lang);
+        row.hidden = !ok;
+        if (ok) shown++;
+      });
+      scope.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+        g.hidden = !g.querySelector('[data-res]:not([hidden])');
+      });
+      const empty = scope.querySelector<HTMLElement>('[data-empty]');
+      if (empty) empty.hidden = shown > 0;
+      bar.querySelector('[data-filter-status]')!.textContent = `${shown} files shown`;
+    };
+    bar.querySelectorAll<HTMLElement>('[data-filter-key]').forEach((row) => {
+      const key = row.dataset.filterKey!;
+      row.addEventListener('click', (e) => {
+        const btn = (e.target as Element).closest<HTMLButtonElement>('button');
+        if (!btn) return;
+        row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        state[key] = btn.dataset.value ?? '';
+        apply();
+      });
+    });
+  });
+</script>
+<style>
+  .filterbar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+  @media (max-width: 959px) {
+    .filterbar {
+      flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 14px;
+      margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
+    }
+    .filterbar::-webkit-scrollbar { display: none; }
+    .filterbar .chip-row { flex-wrap: nowrap; flex: none; }
+    .filterbar .chip-row + .chip-row { padding-left: 14px; border-left: 1px solid var(--line); }
+  }
+  .chip { min-height: 36px; padding: 0 14px; font-size: 0.88rem; }
+  .c { font-size: 0.76rem; opacity: 0.7; font-weight: 700; }
+</style>

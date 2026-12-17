@@ -1,0 +1,169 @@
+---
+// F4: exam alerts and current affairs as dated entries, newest first.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AlertItem from '../../components/AlertItem.astro';
+import Icon from '../../components/Icon.astro';
+import { alerts, courses } from '../../lib/catalog';
+
+const byMonth = new Map<string, typeof alerts>();
+for (const a of alerts) {
+  const key = a.date.slice(0, 7);
+  if (!byMonth.has(key)) byMonth.set(key, []);
+  byMonth.get(key)!.push(a);
+}
+const monthLabel = (k: string) =>
+  new Date(k + '-01T00:00:00Z').toLocaleString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const used = courses.filter((c) => alerts.some((a) => a.courses.includes(c.slug)));
+const counts = {
+  all: alerts.length,
+  alert: alerts.filter((a) => a.category === 'exam-alert').length,
+  ca: alerts.filter((a) => a.category === 'current-affairs').length,
+};
+---
+<Base
+  title="Exam alerts and current affairs"
+  description="Latest exam notifications, admit cards, results and current affairs for SSC, police, railway, IB and Group 2 aspirants."
+  section="updates"
+>
+  <div class="wrap page-head">
+    <Breadcrumbs items={[{ label: 'Updates' }]} />
+    <div class="head-row">
+      <div>
+        <h1 class="mt-2">Updates</h1>
+        <p class="lead">Exam alerts and current affairs from the TGS team, newest first. Always confirm dates on the official notice.</p>
+      </div>
+      <a href="/updates/rss.xml" class="btn btn-sm hide-mobile"><Icon name="bell" /> RSS feed</a>
+    </div>
+  </div>
+
+  <div class="wrap layout" data-updates>
+    <div class="controls">
+      <div class="seg-wrap">
+        <div class="seg" role="group" aria-label="Type of update" data-cat data-seg>
+          <button type="button" aria-pressed="true" data-value="">All <span>{counts.all}</span></button>
+          <button type="button" aria-pressed="false" data-value="exam-alert">Alerts <span>{counts.alert}</span></button>
+          <button type="button" aria-pressed="false" data-value="current-affairs">Current affairs <span>{counts.ca}</span></button>
+        </div>
+      </div>
+      <div class="chip-scroll" role="group" aria-label="Course" data-course>
+        <button type="button" class="chip" aria-pressed="true" data-value="">All courses</button>
+        {used.map((c) => (
+          <button type="button" class={`chip accent-${c.accent}`} aria-pressed="false" data-value={c.slug}>
+            <span class="dot"></span>{c.title}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="feed">
+      {[...byMonth].map(([k, items]) => (
+        <section class="month" data-group aria-labelledby={`m-${k}`}>
+          <h2 id={`m-${k}`}>{monthLabel(k)}</h2>
+          <ul role="list" class="card list">
+            {items.map((a) => <AlertItem a={a} />)}
+          </ul>
+        </section>
+      ))}
+      <div class="empty" data-empty hidden><p>No updates for this filter yet.</p></div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-updates]')!;
+  const state = { cat: '', course: '' };
+  const params = new URLSearchParams(location.search);
+  state.cat = params.get('type') ?? '';
+  state.course = params.get('course') ?? '';
+
+  // Segmented control with a clip-path highlight: a styled copy of the buttons sits on top,
+  // clipped to the active one, and the clip slides between them. Colour and background move
+  // together as one shape instead of two cross-fading states.
+  const seg = root.querySelector<HTMLElement>('[data-seg]')!;
+  const overlay = document.createElement('div');
+  overlay.className = 'seg-overlay';
+  overlay.setAttribute('aria-hidden', 'true');
+  seg.querySelectorAll('button').forEach((b) => {
+    const s = document.createElement('span');
+    s.className = 'seg-copy';
+    s.innerHTML = b.innerHTML;
+    overlay.appendChild(s);
+  });
+  seg.appendChild(overlay);
+  let ready = false; // no slide on first paint, only on user changes
+  function moveClip(animate: boolean) {
+    animate = animate && ready;
+    const active = seg.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+    if (!active) return;
+    const w = seg.clientWidth;
+    const l = active.offsetLeft;
+    const r = w - (l + active.offsetWidth);
+    overlay.style.transition = animate ? '' : 'none';
+    overlay.style.clipPath = `inset(4px ${r}px 4px ${l}px round 999px)`;
+  }
+  new ResizeObserver(() => moveClip(false)).observe(seg);
+
+  function press(group: HTMLElement, value: string) {
+    group.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.value ?? '') === value)));
+    if (group === seg) moveClip(true);
+  }
+  function apply() {
+    let shown = 0;
+    root.querySelectorAll<HTMLElement>('[data-alert]').forEach((el) => {
+      const ok = (!state.cat || el.dataset.category === state.cat) && (!state.course || el.dataset.courses!.split(' ').includes(state.course));
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    root.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !g.querySelector('[data-alert]:not([hidden])')));
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
+    const p = new URLSearchParams();
+    if (state.cat) p.set('type', state.cat);
+    if (state.course) p.set('course', state.course);
+    history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+  }
+  for (const [key, sel] of [['cat', '[data-cat]'], ['course', '[data-course]']] as const) {
+    const group = root.querySelector<HTMLElement>(sel)!;
+    press(group, state[key]);
+    group.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      state[key] = b.dataset.value ?? '';
+      press(group, state[key]);
+      apply();
+    });
+  }
+  apply();
+  requestAnimationFrame(() => requestAnimationFrame(() => (ready = true)));
+</script>
+
+<style>
+  .head-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+  .layout { display: grid; gap: 20px; }
+  .controls { display: grid; gap: 12px; }
+  .seg-wrap { max-width: 100%; overflow-x: auto; scrollbar-width: none; justify-self: start; }
+  .seg {
+    position: relative; display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .seg button, .seg :global(.seg-copy) {
+    border: 0; background: transparent; min-height: 38px; padding: 0 14px; border-radius: 999px;
+    font-weight: 650; font-size: 0.9rem; color: var(--ink-2); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .seg button { transition: transform var(--t-press) var(--ease-out); }
+  .seg button:active { transform: scale(var(--press)); }
+  .seg button span, .seg :global(.seg-copy span) { font-size: 0.75rem; opacity: 0.7; }
+  .seg :global(.seg-overlay) {
+    position: absolute; inset: 0; display: inline-flex; padding: 4px; gap: 4px; pointer-events: none;
+    border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+    transition: clip-path 260ms var(--ease-in-out);
+  }
+  .seg :global(.seg-copy) { color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { .seg :global(.seg-overlay) { transition-duration: 0ms; } }
+  .chip { min-height: 36px; font-size: 0.86rem; }
+  .month + .month { margin-top: 28px; }
+  .month h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 10px; }
+  .list { padding: 4px 18px; }
+</style>

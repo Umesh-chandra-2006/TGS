@@ -1,0 +1,195 @@
+---
+// Subject pages (/courses/<course>/<subject>/) and NCERT class pages (/courses/ncert/class-<n>/).
+// Both live in one route so the two kinds of path never collide.
+import Base from '../../../layouts/Base.astro';
+import CourseHero from '../../../components/CourseHero.astro';
+import ResourceRow from '../../../components/ResourceRow.astro';
+import FilterBar from '../../../components/FilterBar.astro';
+import MentorBanner from '../../../components/MentorBanner.astro';
+import Icon from '../../../components/Icon.astro';
+import { courses, resourcesFor, type Course, type Subject, type Resource } from '../../../lib/catalog';
+
+type Group = { id: string; title: string; note?: string; items: Resource[] };
+type Props =
+  | { kind: 'subject'; course: Course; subject: Subject }
+  | { kind: 'class'; course: Course; level: number };
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const course of courses) {
+    for (const subject of course.subjects) {
+      paths.push({ params: { course: course.slug, subject: subject.slug }, props: { kind: 'subject', course, subject } });
+    }
+    if (course.group === 'ncert') {
+      for (let level = 6; level <= 12; level++) {
+        paths.push({ params: { course: course.slug, subject: `class-${level}` }, props: { kind: 'class', course, level } });
+      }
+    }
+  }
+  return paths;
+}
+
+const props = Astro.props as Props;
+const { course } = props;
+const isNcert = course.group === 'ncert';
+let title: string, lead: string, groups: Group[], crumb: string, mentor: string, kicker: string;
+
+if (props.kind === 'subject') {
+  const { subject } = props;
+  const items = resourcesFor(course.slug, subject.slug);
+  crumb = subject.title;
+  title = subject.title;
+  kicker = course.fullTitle;
+  mentor = `${course.title} ${subject.title}`;
+  if (isNcert) {
+    lead = `NCERT ${subject.title} notes for Class ${subject.classes?.join(', ')}.`;
+    groups = (subject.classes ?? []).map((c) => ({
+      id: `class-${c}`,
+      title: `Class ${c}`,
+      items: items.filter((r) => r.classLevel === c),
+    }));
+  } else {
+    lead = `${subject.topics.length} topics with notes and slides for ${course.fullTitle}.`;
+    groups = subject.topics.map((t) => ({
+      id: t.slug,
+      title: t.title,
+      note: t.tags.length ? t.tags.join(' · ') : undefined,
+      items: items.filter((r) => r.topic === t.slug),
+    }));
+    const general = items.filter((r) => !r.topic);
+    if (general.length) groups.unshift({ id: 'general', title: 'Whole subject', items: general });
+  }
+} else {
+  const { level } = props;
+  const items = resourcesFor(course.slug).filter((r) => r.classLevel === level);
+  crumb = `Class ${level}`;
+  title = `Class ${level}`;
+  kicker = 'NCERT notes';
+  mentor = `NCERT Class ${level}`;
+  lead = `All NCERT Class ${level} notes, subject by subject.`;
+  groups = course.subjects
+    .filter((s) => s.classes?.includes(level))
+    .map((s) => ({ id: s.slug, title: s.title, items: items.filter((r) => r.subject === s.slug) }));
+}
+const allItems = groups.flatMap((g) => g.items);
+const crumbs = [
+  { label: 'Courses', href: '/courses/' },
+  { label: course.title, href: `/courses/${course.slug}/` },
+  { label: crumb },
+];
+const siblings =
+  props.kind === 'class'
+    ? [6, 7, 8, 9, 10, 11, 12].map((n) => ({ href: `/courses/ncert/class-${n}/`, label: `Class ${n}`, current: n === props.level }))
+    : course.subjects.map((s) => ({ href: `/courses/${course.slug}/${s.slug}/`, label: s.title, current: props.kind === 'subject' && s.slug === props.subject.slug }));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ label: 'Home', href: '/' }, ...crumbs].map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, Astro.site).href } : {}),
+  })),
+};
+---
+<Base
+  title={`${title} notes | ${course.title}`}
+  description={`Free ${course.title} ${title} notes as PDF and PPT. ${lead}`}
+  section="courses"
+  jsonLd={jsonLd}
+  mentorContext={mentor}
+>
+  <CourseHero
+    course={course}
+    crumbs={crumbs}
+    title={title}
+    kicker={kicker}
+    lead={lead}
+    stats={[{ value: allItems.length, label: 'files' }, { value: groups.length, label: props.kind === 'class' ? 'subjects' : isNcert ? 'classes' : 'topics' }]}
+    mentorContext={mentor}
+  >
+    <nav class="siblings chip-scroll" aria-label={props.kind === 'class' ? 'Other classes' : `Other ${course.title} subjects`}>
+      {siblings.map((s) => (
+        <a href={s.href} class="chip" aria-current={s.current ? 'true' : undefined}>{s.label}</a>
+      ))}
+    </nav>
+  </CourseHero>
+
+  <div class={`wrap layout accent-${course.accent}`} data-filter-scope data-pagefind-body>
+    <aside class="toc hide-mobile" aria-label="On this page" data-pagefind-ignore>
+      <p class="toc-h">On this page</p>
+      <ul role="list">
+        {groups.map((g) => (
+          <li><a href={`#${g.id}`}>{g.title} <span>{g.items.length}</span></a></li>
+        ))}
+      </ul>
+    </aside>
+
+    <div class="content">
+      <div class="tools">
+        <FilterBar items={allItems} />
+      </div>
+      <nav class="jump chip-scroll hide-desktop" aria-label="Jump to" data-pagefind-ignore>
+        {groups.map((g) => <a href={`#${g.id}`} class="chip">{g.title}</a>)}
+      </nav>
+
+      {groups.map((g) => (
+        <section id={g.id} class="group" data-group aria-labelledby={`${g.id}-h`}>
+          <header class="group-head">
+            <h2 id={`${g.id}-h`}>{g.title}</h2>
+            {g.note && <p class="muted">{g.note}</p>}
+          </header>
+          {g.items.length ? (
+            <ul class="res-list" role="list">
+              {g.items.map((r) => <ResourceRow r={r} />)}
+            </ul>
+          ) : (
+            <p class="soon" data-pagefind-ignore>Notes for this section are coming soon.</p>
+          )}
+        </section>
+      ))}
+      <div class="empty" data-empty hidden>
+        <p>No files match this filter.</p>
+      </div>
+
+      <div class="mt-4"><MentorBanner context={mentor} /></div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .siblings { margin-top: 18px; }
+  .siblings .chip { min-height: 36px; font-size: 0.86rem; }
+  .layout { display: grid; gap: 32px; padding-top: 24px; }
+  @media (min-width: 960px) { .layout { grid-template-columns: 240px minmax(0, 1fr); gap: 48px; } }
+  .toc { position: sticky; top: calc(var(--header-h) + 24px); align-self: start; }
+  .toc-h { font-size: 0.75rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .toc a {
+    display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 10px; text-decoration: none;
+    color: var(--ink-2); font-size: 0.92rem; font-weight: 560; border-left: 2px solid var(--line);
+    border-radius: 0 10px 10px 0;
+    transition: background-color var(--t-hover) ease, color var(--t-hover) ease, border-color var(--t-hover) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .toc a:hover { background: var(--surface); color: var(--ink); border-left-color: var(--a); }
+  }
+  .toc a span { color: var(--ink-3); font-size: 0.8rem; }
+  .content { min-width: 0; }
+  @media (min-width: 960px) {
+    .tools {
+      position: sticky; top: var(--header-h); z-index: 5; padding-block: 10px; margin-top: -10px;
+      background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px);
+    }
+  }
+  .jump { margin-top: 8px; }
+  .jump .chip { min-height: 34px; font-size: 0.84rem; background: transparent; }
+  .group { padding-top: 28px; }
+  .group[hidden] { display: none; }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+  .group-head h2 { font-size: 1.2rem; }
+  .group-head p { font-size: 0.85rem; }
+  .res-list { display: grid; gap: 10px; }
+  .soon { color: var(--ink-3); font-size: 0.92rem; padding: 16px; border: 1.5px dashed var(--line-strong); border-radius: var(--radius); }
+  .empty { margin-top: 24px; }
+  .empty[hidden] { display: none; }
+</style>

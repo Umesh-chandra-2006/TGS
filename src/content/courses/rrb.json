@@ -1,0 +1,50 @@
+{
+  "slug": "rrb",
+  "short": "RRB",
+  "title": "Railway (RRB)",
+  "fullTitle": "Railway Recruitment Board",
+  "group": "exam",
+  "order": 4,
+  "summary": "Notes for RRB NTPC, Group D and ALP: mathematics, reasoning, general science and general awareness.",
+  "exams": ["NTPC", "Group D", "ALP"],
+  "accent": "rose",
+  "subjects": [
+    {
+      "slug": "mathematics",
+      "title": "Mathematics",
+      "order": 1,
+      "topics": [
+        { "slug": "simplification", "title": "Simplification and Approximation", "tags": ["BODMAS"] },
+        { "slug": "mensuration", "title": "Mensuration", "tags": ["2D", "3D"] }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "title": "General Intelligence and Reasoning",
+      "order": 2,
+      "topics": [
+        { "slug": "mathematical-operations", "title": "Mathematical Operations", "tags": [] },
+        { "slug": "statement-conclusion", "title": "Statement and Conclusion", "tags": [] }
+      ]
+    },
+    {
+      "slug": "general-science",
+      "title": "General Science",
+      "order": 3,
+      "topics": [
+        { "slug": "physics", "title": "Physics up to Class 10", "tags": ["motion", "electricity", "light"] },
+        { "slug": "chemistry", "title": "Chemistry up to Class 10", "tags": ["acids", "metals"] },
+        { "slug": "biology", "title": "Biology up to Class 10", "tags": ["human body", "nutrition"] }
+      ]
+    },
+    {
+      "slug": "general-awareness",
+      "title": "General Awareness",
+      "order": 4,
+      "topics": [
+        { "slug": "indian-railways", "title": "Indian Railways Facts", "tags": ["zones", "trains"] },
+        { "slug": "economy-basics", "title": "Indian Economy Basics", "tags": ["budget", "RBI"] }
+      ]
+    }
+  ]
+}

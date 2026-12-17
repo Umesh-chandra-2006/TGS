@@ -1,0 +1,237 @@
+---
+// F3: the whole study library with filters by course, subject, file type and language.
+// Rows are rendered at build time (works without JS, indexable); the script only filters,
+// sorts and pages them, and keeps the filters in the URL so a filtered view can be shared.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import ResourceRow from '../components/ResourceRow.astro';
+import { courses, resources, totals } from '../lib/catalog';
+
+const rows = [...resources].sort((a, b) => a.course.localeCompare(b.course) || a.title.localeCompare(b.title, 'en', { numeric: true }));
+const order = new Map(courses.map((c, i) => [c.slug, i]));
+rows.sort((a, b) => order.get(a.course)! - order.get(b.course)!);
+const subjects = courses.flatMap((c) =>
+  c.subjects.map((s) => ({ course: c.slug, slug: s.slug, title: s.title })),
+);
+const langs = [...new Set(resources.map((r) => r.language))];
+---
+<Base
+  title="Study library"
+  description={`Browse all ${totals.resources} free notes files: filter by course, subject, PDF or PPT and language.`}
+  section="library"
+>
+  <div class="wrap page-head">
+    <Breadcrumbs items={[{ label: 'Study library' }]} />
+    <h1 class="mt-2">Study library</h1>
+    <p class="lead">Every file in one place. Filter by course, subject and type, or type a few letters of a topic.</p>
+  </div>
+
+  <div class="wrap" data-library>
+    <form class="filters card" role="search" aria-label="Filter the library" onsubmit="return false">
+      <div class="search-box lib-search">
+        <Icon name="search" />
+        <label for="lib-q" class="sr-only">Filter by title or topic</label>
+        <input id="lib-q" name="q" type="search" placeholder="Filter by title or topic" autocomplete="off" data-search-input />
+      </div>
+      <div class="selects">
+        <div class="field">
+          <label for="lib-course">Course</label>
+          <select id="lib-course" name="course" class="select">
+            <option value="">All courses</option>
+            {courses.map((c) => <option value={c.slug}>{c.title}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="lib-subject">Subject</label>
+          <select id="lib-subject" name="subject" class="select">
+            <option value="">All subjects</option>
+            {subjects.map((s) => <option value={`${s.course}/${s.slug}`} data-course={s.course}>{s.title}</option>)}
+          </select>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost more-toggle" aria-expanded="false" aria-controls="lib-more" data-more-toggle>
+          <Icon name="filter" /> Type, language and sort
+        </button>
+        <div class="more-fields" id="lib-more" data-more-fields>
+        <div class="field">
+          <label for="lib-type">Type</label>
+          <select id="lib-type" name="type" class="select">
+            <option value="">PDF and PPT</option>
+            <option value="pdf">PDF only</option>
+            <option value="ppt">PPT only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lib-lang">Language</label>
+          <select id="lib-lang" name="lang" class="select">
+            <option value="">All languages</option>
+            {langs.map((l) => <option value={l}>{l}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="lib-sort">Sort</label>
+          <select id="lib-sort" name="sort" class="select">
+            <option value="">By course</option>
+            <option value="new">Newest first</option>
+            <option value="az">Title A to Z</option>
+          </select>
+        </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="bar">
+      <p aria-live="polite"><strong data-count>{rows.length}</strong> <span data-count-label>files</span></p>
+      <button type="button" class="btn btn-sm btn-ghost" data-reset hidden><Icon name="x" /> Clear filters</button>
+    </div>
+
+    <ul class="res-list" role="list" data-list>
+      {rows.map((r) => <ResourceRow r={r} showPath />)}
+    </ul>
+    <div class="empty" data-empty hidden>
+      <p><strong>No files match.</strong> Try another subject or clear the filters.</p>
+    </div>
+    <div class="more-wrap">
+      <button type="button" class="btn" data-more hidden>Show more files</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const PAGE = 30;
+  const root = document.querySelector<HTMLElement>('[data-library]')!;
+  const list = root.querySelector<HTMLElement>('[data-list]')!;
+  const rows = [...list.querySelectorAll<HTMLElement>('[data-res]')];
+  const initialOrder = rows.slice();
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const q = $<HTMLInputElement>('#lib-q');
+  const course = $<HTMLSelectElement>('#lib-course');
+  const subject = $<HTMLSelectElement>('#lib-subject');
+  const type = $<HTMLSelectElement>('#lib-type');
+  const lang = $<HTMLSelectElement>('#lib-lang');
+  const sort = $<HTMLSelectElement>('#lib-sort');
+  const more = $<HTMLButtonElement>('[data-more]');
+  const reset = $<HTMLButtonElement>('[data-reset]');
+  let limit = PAGE;
+  const toggle = $<HTMLButtonElement>('[data-more-toggle]');
+  const moreFields = $<HTMLElement>('[data-more-fields]');
+  const setOpen = (open: boolean) => { moreFields.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', String(open)); };
+  toggle.addEventListener('click', () => setOpen(!moreFields.classList.contains('is-open')));
+
+  // Load state from the URL (?course=ssc&subject=ssc/english&type=pdf&lang=Telugu&sort=new&q=...)
+  const params = new URLSearchParams(location.search);
+  q.value = params.get('q') ?? '';
+  course.value = params.get('course') ?? '';
+  type.value = params.get('type') ?? '';
+  lang.value = params.get('lang') ?? '';
+  sort.value = params.get('sort') ?? '';
+  syncSubjects();
+  if (type.value || lang.value || sort.value) setOpen(true);
+  subject.value = params.get('subject') ?? '';
+  if (subject.selectedIndex < 0) subject.value = '';
+
+  function syncSubjects() {
+    for (const opt of subject.options) {
+      if (!opt.value) continue;
+      opt.hidden = !!course.value && opt.dataset.course !== course.value;
+      opt.disabled = opt.hidden;
+    }
+    const sel = subject.selectedOptions[0];
+    if (sel && sel.disabled) subject.value = '';
+  }
+
+  function apply(resetLimit = true) {
+    if (resetLimit) limit = PAGE;
+    const terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const [sc, ss] = subject.value ? subject.value.split('/') : ['', ''];
+    const ordered =
+      sort.value === 'new'
+        ? rows.slice().sort((a, b) => b.dataset.updated!.localeCompare(a.dataset.updated!))
+        : sort.value === 'az'
+          ? rows.slice().sort((a, b) => a.querySelector('.res-title')!.textContent!.localeCompare(b.querySelector('.res-title')!.textContent!, 'en', { numeric: true }))
+          : initialOrder;
+    const frag = document.createDocumentFragment();
+    let matched = 0;
+    for (const row of ordered) {
+      const d = row.dataset;
+      const ok =
+        (!course.value || d.course === course.value) &&
+        (!ss || (d.course === sc && d.subject === ss)) &&
+        (!type.value || d.type === type.value) &&
+        (!lang.value || d.lang === lang.value) &&
+        terms.every((t) => d.text!.includes(t));
+      if (ok) matched++;
+      row.hidden = !ok || matched > limit;
+      frag.appendChild(row);
+    }
+    list.appendChild(frag);
+    $('[data-count]').textContent = String(matched);
+    $('[data-count-label]').textContent = matched === 1 ? 'file' : 'files';
+    $('[data-empty]').hidden = matched > 0;
+    more.hidden = matched <= limit;
+    more.textContent = `Show more files (${matched - limit} left)`;
+    const active = q.value || course.value || subject.value || type.value || lang.value || sort.value;
+    reset.hidden = !active;
+
+    const p = new URLSearchParams();
+    if (q.value.trim()) p.set('q', q.value.trim());
+    if (course.value) p.set('course', course.value);
+    if (subject.value) p.set('subject', subject.value);
+    if (type.value) p.set('type', type.value);
+    if (lang.value) p.set('lang', lang.value);
+    if (sort.value) p.set('sort', sort.value);
+    const qs = p.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
+  let t: number | undefined;
+  q.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(() => apply(), 120); });
+  course.addEventListener('change', () => { syncSubjects(); apply(); });
+  for (const el of [subject, type, lang, sort]) el.addEventListener('change', () => apply());
+  // "Show more" is an occasional, user-started action, so new rows get a short staggered
+  // entrance (non-uniform 0-180ms). Filtering and typing stay instant.
+  const STAGGER = [0, 40, 70, 95, 115, 135, 150, 165, 180];
+  more.addEventListener('click', () => {
+    const before = new Set(rows.filter((r) => !r.hidden));
+    limit += PAGE;
+    apply(false);
+    const fresh = rows.filter((r) => !r.hidden && !before.has(r));
+    fresh.forEach((r, i) => {
+      r.style.transitionDelay = `${STAGGER[Math.min(i, STAGGER.length - 1)]}ms`;
+      r.classList.add('enter');
+    });
+    setTimeout(() => fresh.forEach((r) => { r.classList.remove('enter'); r.style.transitionDelay = ''; }), 600);
+    fresh[0]?.querySelector<HTMLElement>('.res-main')?.focus({ preventScroll: true });
+  });
+  reset.addEventListener('click', () => {
+    q.value = course.value = subject.value = type.value = lang.value = sort.value = '';
+    syncSubjects();
+    apply();
+  });
+  apply();
+</script>
+
+<style>
+  .filters { padding: 16px; display: grid; gap: 14px; position: relative; z-index: 6; }
+  .lib-search { box-shadow: none; border-radius: var(--radius-s); padding: 0 6px 0 14px; }
+  .lib-search:focus-within { box-shadow: 0 0 0 4px var(--brand-soft); }
+  .selects { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .more-fields { display: contents; }
+  .more-toggle { display: none; }
+  @media (max-width: 899px) {
+    .more-toggle { display: inline-flex; grid-column: 1 / -1; justify-self: start; padding-left: 4px; }
+    .more-fields { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .more-fields:not(.is-open) { display: none; }
+    .more-fields.is-open { animation: none; }
+    .more-fields.is-open .field {
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      @starting-style { opacity: 0; transform: translateY(-4px); }
+    }
+    .more-toggle[aria-expanded='true'] { background: var(--surface-2); }
+  }
+  @media (min-width: 900px) { .selects { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 10px; min-height: 36px; color: var(--ink-2); }
+  .res-list { display: grid; gap: 10px; }
+  .empty { margin-top: 10px; }
+  .more-wrap { display: flex; justify-content: center; margin-top: 20px; }
+</style>

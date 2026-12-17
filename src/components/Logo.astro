@@ -1,0 +1,26 @@
+---
+// TGS mark: an open book whose pages form a rising check, set in the brand indigo with a saffron spine.
+interface Props { size?: number; withText?: boolean }
+const { size = 36, withText = true } = Astro.props;
+---
+<span class="logo">
+  <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="11" fill="var(--brand)" />
+    <path d="M9 13.5c3.6-1.4 7.4-1 11 1.3v15c-3.6-2.3-7.4-2.7-11-1.3z" fill="var(--brand-ink)" opacity=".95" />
+    <path d="M31 13.5c-3.6-1.4-7.4-1-11 1.3v15c3.6-2.3 7.4-2.7 11-1.3z" fill="var(--brand-ink)" opacity=".75" />
+    <rect x="19" y="13.6" width="2" height="16.4" rx="1" fill="var(--saffron)" />
+  </svg>
+  {withText && (
+    <span class="logo-text">
+      <strong>TGS</strong>
+      <small>Tirumal Sir General Studies</small>
+    </span>
+  )}
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .logo svg { flex: none; }
+  .logo-text { display: grid; line-height: 1.05; }
+  .logo-text strong { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.02em; }
+  .logo-text small { font-size: 0.68rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0.01em; }
+</style>

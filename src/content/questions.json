@@ -1,0 +1,467 @@
+[
+  {
+    "id": "q-2026-12-01",
+    "date": "2026-12-01",
+    "course": "ssc",
+    "subject": "General Awareness",
+    "stem": "Which article of the Indian Constitution abolishes untouchability?",
+    "options": [
+      "Article 14",
+      "Article 17",
+      "Article 19",
+      "Article 21"
+    ],
+    "answer": 1,
+    "explanation": "Article 17 abolishes untouchability and forbids its practice in any form."
+  },
+  {
+    "id": "q-2026-12-02",
+    "date": "2026-12-02",
+    "course": "rrb",
+    "subject": "General Science",
+    "stem": "What is the SI unit of electric current?",
+    "options": [
+      "Volt",
+      "Ohm",
+      "Ampere",
+      "Watt"
+    ],
+    "answer": 2,
+    "explanation": "Current is measured in amperes (A). Volt is potential difference, ohm is resistance and watt is power."
+  },
+  {
+    "id": "q-2026-12-03",
+    "date": "2026-12-03",
+    "course": "ssc",
+    "subject": "Quantitative Aptitude",
+    "stem": "A price rises by 20% and then falls by 20%. What is the net change?",
+    "options": [
+      "No change",
+      "4% decrease",
+      "4% increase",
+      "2% decrease"
+    ],
+    "answer": 1,
+    "explanation": "Net change = 20 - 20 - (20 x 20)/100 = -4%, so a 4% decrease."
+  },
+  {
+    "id": "q-2026-12-04",
+    "date": "2026-12-04",
+    "course": "si",
+    "subject": "Indian Polity",
+    "stem": "Who is the constitutional head of a state government in India?",
+    "options": [
+      "Chief Minister",
+      "Governor",
+      "Chief Justice of the High Court",
+      "Speaker"
+    ],
+    "answer": 1,
+    "explanation": "The Governor is the constitutional head; the Chief Minister heads the executive in practice."
+  },
+  {
+    "id": "q-2026-12-05",
+    "date": "2026-12-05",
+    "course": "pc",
+    "subject": "Reasoning",
+    "stem": "Find the odd one out: 3, 5, 7, 9, 11",
+    "options": [
+      "3",
+      "5",
+      "9",
+      "11"
+    ],
+    "answer": 2,
+    "explanation": "All others are prime numbers; 9 = 3 x 3 is not prime."
+  },
+  {
+    "id": "q-2026-12-06",
+    "date": "2026-12-06",
+    "course": "ncert",
+    "subject": "Science",
+    "stem": "Which part of the plant cell contains chlorophyll?",
+    "options": [
+      "Mitochondria",
+      "Nucleus",
+      "Chloroplast",
+      "Vacuole"
+    ],
+    "answer": 2,
+    "explanation": "Chloroplasts hold chlorophyll, the green pigment that absorbs light for photosynthesis."
+  },
+  {
+    "id": "q-2026-12-07",
+    "date": "2026-12-07",
+    "course": "group-2",
+    "subject": "Economy",
+    "stem": "Which body in India sets the repo rate?",
+    "options": [
+      "Finance Ministry",
+      "NITI Aayog",
+      "Reserve Bank of India (Monetary Policy Committee)",
+      "SEBI"
+    ],
+    "answer": 2,
+    "explanation": "The RBI's Monetary Policy Committee decides the repo rate."
+  },
+  {
+    "id": "q-2026-12-08",
+    "date": "2026-12-08",
+    "course": "rrb",
+    "subject": "Mathematics",
+    "stem": "What is the value of 15% of 240?",
+    "options": [
+      "32",
+      "36",
+      "38",
+      "42"
+    ],
+    "answer": 1,
+    "explanation": "15% of 240 = 0.15 x 240 = 36."
+  },
+  {
+    "id": "q-2026-12-09",
+    "date": "2026-12-09",
+    "course": "ib",
+    "subject": "General Studies",
+    "stem": "The Preamble describes India as a sovereign, socialist, secular, democratic ...",
+    "options": [
+      "Federation",
+      "Republic",
+      "Union",
+      "Commonwealth"
+    ],
+    "answer": 1,
+    "explanation": "The Preamble ends the description with 'Republic'."
+  },
+  {
+    "id": "q-2026-12-10",
+    "date": "2026-12-10",
+    "course": "ssc",
+    "subject": "English",
+    "stem": "Choose the synonym of 'Abundant'.",
+    "options": [
+      "Scarce",
+      "Plentiful",
+      "Rare",
+      "Tiny"
+    ],
+    "answer": 1,
+    "explanation": "Abundant means existing in large quantities: plentiful."
+  },
+  {
+    "id": "q-2026-12-11",
+    "date": "2026-12-11",
+    "course": "ncert",
+    "subject": "Social Science",
+    "stem": "The Tropic of Cancer does NOT pass through which of these states?",
+    "options": [
+      "Gujarat",
+      "Odisha",
+      "Madhya Pradesh",
+      "Jharkhand"
+    ],
+    "answer": 1,
+    "explanation": "It passes through Gujarat, Rajasthan, MP, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram, not Odisha."
+  },
+  {
+    "id": "q-2026-12-12",
+    "date": "2026-12-12",
+    "course": "pc",
+    "subject": "Arithmetic",
+    "stem": "A train 120 m long passes a pole in 6 seconds. What is its speed?",
+    "options": [
+      "60 km/h",
+      "72 km/h",
+      "80 km/h",
+      "90 km/h"
+    ],
+    "answer": 1,
+    "explanation": "Speed = 120/6 = 20 m/s = 20 x 18/5 = 72 km/h."
+  },
+  {
+    "id": "q-2026-12-13",
+    "date": "2026-12-13",
+    "course": "si",
+    "subject": "History",
+    "stem": "In which year did the Quit India Movement begin?",
+    "options": [
+      "1930",
+      "1935",
+      "1942",
+      "1947"
+    ],
+    "answer": 2,
+    "explanation": "Gandhi launched the Quit India Movement on 8 August 1942."
+  },
+  {
+    "id": "q-2026-12-14",
+    "date": "2026-12-14",
+    "course": "rrb",
+    "subject": "General Science",
+    "stem": "Which gas do plants mainly release during photosynthesis?",
+    "options": [
+      "Carbon dioxide",
+      "Nitrogen",
+      "Oxygen",
+      "Hydrogen"
+    ],
+    "answer": 2,
+    "explanation": "Photosynthesis releases oxygen as a by-product."
+  },
+  {
+    "id": "q-2026-12-15",
+    "date": "2026-12-15",
+    "course": "ssc",
+    "subject": "Reasoning",
+    "stem": "If CAT is coded as DBU, how is DOG coded?",
+    "options": [
+      "EPH",
+      "EPG",
+      "FPH",
+      "DPH"
+    ],
+    "answer": 0,
+    "explanation": "Each letter moves one place forward: D to E, O to P, G to H."
+  },
+  {
+    "id": "q-2026-12-16",
+    "date": "2026-12-16",
+    "course": "group-2",
+    "subject": "Polity",
+    "stem": "Fundamental Duties were added to the Constitution by which amendment?",
+    "options": [
+      "42nd",
+      "44th",
+      "52nd",
+      "73rd"
+    ],
+    "answer": 0,
+    "explanation": "The 42nd Amendment (1976) added Part IVA with Fundamental Duties."
+  },
+  {
+    "id": "q-2026-12-17",
+    "date": "2026-12-17",
+    "course": "ncert",
+    "subject": "Mathematics",
+    "stem": "What is the sum of the interior angles of a triangle?",
+    "options": [
+      "90 degrees",
+      "180 degrees",
+      "270 degrees",
+      "360 degrees"
+    ],
+    "answer": 1,
+    "explanation": "The interior angles of any triangle add up to 180 degrees."
+  },
+  {
+    "id": "q-2026-12-18",
+    "date": "2026-12-18",
+    "course": "ib",
+    "subject": "Reasoning",
+    "stem": "Which number comes next: 2, 6, 12, 20, 30, ?",
+    "options": [
+      "40",
+      "42",
+      "44",
+      "36"
+    ],
+    "answer": 1,
+    "explanation": "Differences are 4, 6, 8, 10, so next difference is 12: 30 + 12 = 42."
+  },
+  {
+    "id": "q-2026-12-19",
+    "date": "2026-12-19",
+    "course": "rrb",
+    "subject": "General Awareness",
+    "stem": "Which river is popularly called the 'Dakshin Ganga' (Ganga of the South)?",
+    "options": [
+      "Krishna",
+      "Godavari",
+      "Kaveri",
+      "Tungabhadra"
+    ],
+    "answer": 1,
+    "explanation": "The Godavari, the longest river of peninsular India, is called the Dakshin Ganga."
+  },
+  {
+    "id": "q-2026-12-20",
+    "date": "2026-12-20",
+    "course": "ssc",
+    "subject": "Quantitative Aptitude",
+    "stem": "The HCF of 18 and 24 is",
+    "options": [
+      "3",
+      "6",
+      "9",
+      "12"
+    ],
+    "answer": 1,
+    "explanation": "18 = 2 x 3 x 3 and 24 = 2 x 2 x 2 x 3, so HCF = 2 x 3 = 6."
+  },
+  {
+    "id": "q-2026-12-21",
+    "date": "2026-12-21",
+    "course": "pc",
+    "subject": "General Studies",
+    "stem": "Which vitamin deficiency causes scurvy?",
+    "options": [
+      "Vitamin A",
+      "Vitamin B12",
+      "Vitamin C",
+      "Vitamin D"
+    ],
+    "answer": 2,
+    "explanation": "Lack of vitamin C causes scurvy, with bleeding gums and weakness."
+  },
+  {
+    "id": "q-2026-12-22",
+    "date": "2026-12-22",
+    "course": "si",
+    "subject": "Polity",
+    "stem": "The Right to Constitutional Remedies is in which article?",
+    "options": [
+      "Article 19",
+      "Article 21",
+      "Article 32",
+      "Article 44"
+    ],
+    "answer": 2,
+    "explanation": "Article 32 lets citizens approach the Supreme Court to enforce fundamental rights."
+  },
+  {
+    "id": "q-2026-12-23",
+    "date": "2026-12-23",
+    "course": "ncert",
+    "subject": "Science",
+    "stem": "What is the chemical formula of common salt?",
+    "options": [
+      "NaCl",
+      "KCl",
+      "CaCO3",
+      "NaOH"
+    ],
+    "answer": 0,
+    "explanation": "Common salt is sodium chloride, NaCl."
+  },
+  {
+    "id": "q-2026-12-24",
+    "date": "2026-12-24",
+    "course": "group-2",
+    "subject": "History",
+    "stem": "Who founded the Satavahana dynasty?",
+    "options": [
+      "Simuka",
+      "Gautamiputra Satakarni",
+      "Kharavela",
+      "Pulakeshin II"
+    ],
+    "answer": 0,
+    "explanation": "Simuka is regarded as the founder of the Satavahana dynasty."
+  },
+  {
+    "id": "q-2026-12-25",
+    "date": "2026-12-25",
+    "course": "ib",
+    "subject": "English",
+    "stem": "Choose the correctly spelt word.",
+    "options": [
+      "Occurence",
+      "Occurrence",
+      "Ocurrence",
+      "Occurrance"
+    ],
+    "answer": 1,
+    "explanation": "Occurrence has a double c and a double r."
+  },
+  {
+    "id": "q-2026-12-26",
+    "date": "2026-12-26",
+    "course": "rrb",
+    "subject": "Reasoning",
+    "stem": "Pointing to a man, Ravi said, 'He is the son of my father's only son.' Who is the man?",
+    "options": [
+      "Ravi's brother",
+      "Ravi's son",
+      "Ravi's nephew",
+      "Ravi himself"
+    ],
+    "answer": 1,
+    "explanation": "Ravi's father's only son is Ravi, so the man is Ravi's son."
+  },
+  {
+    "id": "q-2026-12-27",
+    "date": "2026-12-27",
+    "course": "ssc",
+    "subject": "General Awareness",
+    "stem": "Who wrote the national anthem 'Jana Gana Mana'?",
+    "options": [
+      "Bankim Chandra Chattopadhyay",
+      "Rabindranath Tagore",
+      "Sarojini Naidu",
+      "Muhammad Iqbal"
+    ],
+    "answer": 1,
+    "explanation": "Rabindranath Tagore wrote Jana Gana Mana."
+  },
+  {
+    "id": "q-2026-12-28",
+    "date": "2026-12-28",
+    "course": "ncert",
+    "subject": "Geography",
+    "stem": "Which layer of the atmosphere contains the ozone layer?",
+    "options": [
+      "Troposphere",
+      "Stratosphere",
+      "Mesosphere",
+      "Thermosphere"
+    ],
+    "answer": 1,
+    "explanation": "The ozone layer lies in the stratosphere."
+  },
+  {
+    "id": "q-2026-12-29",
+    "date": "2026-12-29",
+    "course": "pc",
+    "subject": "Arithmetic",
+    "stem": "The average of 5 numbers is 20. If one number is removed, the average becomes 18. What number was removed?",
+    "options": [
+      "24",
+      "26",
+      "28",
+      "30"
+    ],
+    "answer": 2,
+    "explanation": "Total = 100; the remaining 4 total 72; removed number = 28."
+  },
+  {
+    "id": "q-2026-12-30",
+    "date": "2026-12-30",
+    "course": "group-2",
+    "subject": "Economy",
+    "stem": "GST in India was introduced in which year?",
+    "options": [
+      "2015",
+      "2016",
+      "2017",
+      "2018"
+    ],
+    "answer": 2,
+    "explanation": "GST came into force on 1 July 2017."
+  },
+  {
+    "id": "q-2026-12-31",
+    "date": "2026-12-31",
+    "course": "si",
+    "subject": "Reasoning",
+    "stem": "All roses are flowers. Some flowers are red. Which conclusion definitely follows?",
+    "options": [
+      "All roses are red",
+      "Some roses are red",
+      "Some flowers are roses",
+      "No rose is red"
+    ],
+    "answer": 2,
+    "explanation": "Since all roses are flowers, some flowers are certainly roses; nothing definite follows about colour."
+  }
+]

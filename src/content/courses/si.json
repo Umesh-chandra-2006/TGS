@@ -1,0 +1,49 @@
+{
+  "slug": "si",
+  "short": "SI",
+  "title": "Sub-Inspector",
+  "fullTitle": "Sub-Inspector of Police (SI)",
+  "group": "exam",
+  "order": 2,
+  "summary": "Arithmetic, reasoning and general studies for state police SI recruitment, prelims and mains.",
+  "exams": ["Prelims", "Mains"],
+  "accent": "teal",
+  "subjects": [
+    {
+      "slug": "arithmetic",
+      "title": "Arithmetic",
+      "order": 1,
+      "topics": [
+        { "slug": "ratio-proportion", "title": "Ratio and Proportion", "tags": ["partnership"] },
+        { "slug": "simple-compound-interest", "title": "Simple and Compound Interest", "tags": [] }
+      ]
+    },
+    {
+      "slug": "reasoning-mental-ability",
+      "title": "Reasoning and Mental Ability",
+      "order": 2,
+      "topics": [
+        { "slug": "syllogism", "title": "Syllogism", "tags": ["statements", "conclusions"] },
+        { "slug": "puzzles", "title": "Puzzles and Seating", "tags": [] }
+      ]
+    },
+    {
+      "slug": "indian-polity",
+      "title": "Indian Polity",
+      "order": 3,
+      "topics": [
+        { "slug": "fundamental-rights", "title": "Fundamental Rights and Duties", "tags": ["constitution", "articles"] },
+        { "slug": "criminal-law-basics", "title": "Criminal Law Basics", "tags": ["BNS", "BNSS", "evidence"] }
+      ]
+    },
+    {
+      "slug": "history-geography",
+      "title": "History and Geography",
+      "order": 4,
+      "topics": [
+        { "slug": "freedom-struggle", "title": "Indian Freedom Struggle", "tags": ["modern history"] },
+        { "slug": "indian-geography", "title": "Indian Geography", "tags": ["rivers", "soils", "climate"] }
+      ]
+    }
+  ]
+}

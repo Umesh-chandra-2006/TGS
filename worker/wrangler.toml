@@ -1,0 +1,14 @@
+name = "tgs-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Serve the API under the site's domain, e.g. https://tgs.example.in/api/*
+# TODO(open question): set the real domain once confirmed.
+routes = [{ pattern = "tgs.example.in/api/*", zone_name = "tgs.example.in" }]
+
+[vars]
+SITE_ORIGIN = "https://tgs.example.in"
+
+[[kv_namespaces]]
+binding = "COUNTS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

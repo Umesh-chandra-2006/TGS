@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../config/site';
+---
+<Base title="Privacy" description="TGS collects no personal data: no accounts, no cookies, no tracking." section="about">
+  <div class="wrap page-head">
+    <Breadcrumbs items={[{ label: 'Privacy' }]} />
+    <h1 class="mt-2">Privacy</h1>
+    <p class="lead">Short version: we do not collect personal data. No accounts, no cookies, no advertising trackers.</p>
+  </div>
+  <div class="wrap prose">
+    <h2>What we do not collect</h2>
+    <p>You never give us your name, phone number, e-mail or password. There is no login and no payment.</p>
+
+    <h2>What is counted</h2>
+    <p>We count page views and how often each file is opened or downloaded, in aggregate, to know which notes help most. These counts carry no cookies and no identifier that could single you out.</p>
+
+    <h2>What stays on your device</h2>
+    <p>Your light or dark theme choice and your question-of-the-day answers and streak are saved in your browser's local storage. They never leave your device; clearing your browser data removes them.</p>
+
+    <h2>WhatsApp</h2>
+    <p>The mentor buttons open WhatsApp with a message ready to send. Messages you choose to send go to TGS through WhatsApp under WhatsApp's own privacy terms. This website does not see them.</p>
+
+    <h2>Contact</h2>
+    <p>Write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> with any privacy question.</p>
+    <p class="muted">This notice will be reviewed against India's Digital Personal Data Protection rules before launch.</p>
+  </div>
+</Base>

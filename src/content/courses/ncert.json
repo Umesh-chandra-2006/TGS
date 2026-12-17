@@ -1,0 +1,24 @@
+{
+  "slug": "ncert",
+  "short": "6-12",
+  "title": "NCERT",
+  "fullTitle": "NCERT Classes 6 to 12",
+  "group": "ncert",
+  "order": 7,
+  "summary": "Class-wise NCERT notes from Class 6 to 12: the base for every general studies paper.",
+  "exams": ["Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "Class 11", "Class 12"],
+  "accent": "green",
+  "subjects": [
+    { "slug": "science", "title": "Science", "order": 1, "classes": [6, 7, 8, 9, 10], "topics": [] },
+    { "slug": "mathematics", "title": "Mathematics", "order": 2, "classes": [6, 7, 8, 9, 10, 11, 12], "topics": [] },
+    { "slug": "social-science", "title": "Social Science", "order": 3, "classes": [6, 7, 8, 9, 10], "topics": [] },
+    { "slug": "english", "title": "English", "order": 4, "classes": [6, 7, 8, 9, 10, 11, 12], "topics": [] },
+    { "slug": "history", "title": "History", "order": 5, "classes": [11, 12], "topics": [] },
+    { "slug": "geography", "title": "Geography", "order": 6, "classes": [11, 12], "topics": [] },
+    { "slug": "political-science", "title": "Political Science", "order": 7, "classes": [11, 12], "topics": [] },
+    { "slug": "economics", "title": "Economics", "order": 8, "classes": [11, 12], "topics": [] },
+    { "slug": "physics", "title": "Physics", "order": 9, "classes": [11, 12], "topics": [] },
+    { "slug": "chemistry", "title": "Chemistry", "order": 10, "classes": [11, 12], "topics": [] },
+    { "slug": "biology", "title": "Biology", "order": 11, "classes": [11, 12], "topics": [] }
+  ]
+}
