@@ -24,7 +24,7 @@ jobs:
       - name: Check preview configuration
         if: env.HAS_CF != 'true'
         run: echo "::notice title=Preview skipped::Cloudflare is not configured yet (README, Deploy setup). CI still builds and checks this pull request."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_CF == 'true'
       - uses: actions/setup-node@v4
         if: env.HAS_CF == 'true'
