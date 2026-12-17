@@ -38,7 +38,7 @@ jobs:
       HAS_R2: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.R2_BUCKET != '' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
