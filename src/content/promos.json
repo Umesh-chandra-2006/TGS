@@ -1,0 +1,12 @@
+[
+  {
+    "id": "daily-question-streak",
+    "text": "A new practice question every day. Answer it daily and build your streak.",
+    "link": "/practice/",
+    "cta": "Try today's",
+    "start": "2026-12-15",
+    "end": "2027-03-31",
+    "courses": [],
+    "tone": "saffron"
+  }
+]

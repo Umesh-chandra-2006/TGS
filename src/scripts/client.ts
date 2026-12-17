@@ -1,4 +1,4 @@
-// Site-wide behaviour. Kept tiny: theme toggle, file-open counting, search shortcut.
+// Site-wide behaviour. Kept tiny: theme toggle, analytics, search shortcut, offline app.
 
 const root = document.documentElement;
 
@@ -16,17 +16,31 @@ document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn
   });
 });
 
-// Aggregate, anonymous counts (F9). Only the resource id and the action are sent:
-// no cookies, no identifiers. Disabled unless PUBLIC_API_BASE_URL is set.
-const api = (import.meta.env.PUBLIC_API_BASE_URL || '').replace(/\/$/, '');
-document.addEventListener('click', (e) => {
-  const el = (e.target as Element | null)?.closest<HTMLElement>('[data-track]');
-  if (!el || !api) return;
-  const body = JSON.stringify({ id: el.dataset.resource ?? el.dataset.track, action: el.dataset.track });
-  try {
-    navigator.sendBeacon(`${api}/api/hit`, new Blob([body], { type: 'application/json' }));
-  } catch {}
+// Analytics (privacy-safe, cookie-free): see ./analytics.ts for what is and is not sent.
+import { track } from './analytics';
+
+// Offline support and "install app" (production builds only; see public/sw.js).
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !location.pathname.startsWith('/admin')) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
+let installEvent: InstallEvent | null = null;
+const installBtns = () => document.querySelectorAll<HTMLButtonElement>('[data-install]');
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installEvent = e as InstallEvent;
+  installBtns().forEach((b) => (b.hidden = false));
 });
+document.addEventListener('click', async (e) => {
+  if (!(e.target as Element).closest('[data-install]') || !installEvent) return;
+  const ev = installEvent;
+  installEvent = null;
+  await ev.prompt();
+  const { outcome } = await ev.userChoice;
+  track('install', outcome);
+  installBtns().forEach((b) => (b.hidden = true));
+});
+addEventListener('appinstalled', () => installBtns().forEach((b) => (b.hidden = true)));
 
 // Press "/" anywhere to jump to search.
 document.addEventListener('keydown', (e) => {

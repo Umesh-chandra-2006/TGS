@@ -34,6 +34,13 @@ jobs:
       PUBLIC_WHATSAPP_NUMBER: ${{ vars.PUBLIC_WHATSAPP_NUMBER }}
       PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
       PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+      PUBLIC_WHATSAPP_CHANNEL_URL: ${{ vars.PUBLIC_WHATSAPP_CHANNEL_URL }}
+      PUBLIC_TELEGRAM_URL: ${{ vars.PUBLIC_TELEGRAM_URL }}
+      PUBLIC_YOUTUBE_URL: ${{ vars.PUBLIC_YOUTUBE_URL }}
+      PUBLIC_INSTAGRAM_URL: ${{ vars.PUBLIC_INSTAGRAM_URL }}
+      PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_SITE_VERIFICATION }}
+      PUBLIC_BING_SITE_VERIFICATION: ${{ vars.PUBLIC_BING_SITE_VERIFICATION }}
+      PUBLIC_INDEXNOW_KEY: ${{ vars.PUBLIC_INDEXNOW_KEY }}
       HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.PAGES_PROJECT != '' }}
       HAS_R2: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.R2_BUCKET != '' }}
     steps:
@@ -77,7 +84,11 @@ jobs:
       - run: npm run check:links
       - run: npm run check:budget
 
-      # 3. Atomic deploy to Cloudflare Pages.
+      # 3. Atomic deploy to Cloudflare Pages. The live sitemap is saved first so the IndexNow
+      #    step can tell search engines exactly which pages changed.
+      - name: Save the live sitemap
+        if: env.HAS_CF == 'true' && env.SITE_URL != ''
+        run: curl -fsS --max-time 20 "$SITE_URL/sitemap.xml" -o "$RUNNER_TEMP/before-sitemap.xml" || echo "No live sitemap yet."
       - name: Deploy to Cloudflare Pages
         if: env.HAS_CF == 'true'
         uses: cloudflare/wrangler-action@v4
@@ -85,3 +96,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=${{ vars.PAGES_PROJECT }} --branch=main
+
+      # 4. Ping IndexNow (Bing and others) with the changed pages. Never fails the deploy.
+      - name: Notify search engines (IndexNow)
+        if: env.HAS_CF == 'true' && env.PUBLIC_INDEXNOW_KEY != '' && env.SITE_URL != ''
+        continue-on-error: true
+        run: node scripts/indexnow.mjs --before "$RUNNER_TEMP/before-sitemap.xml"

@@ -32,6 +32,26 @@ export const site = {
   /** Cloudflare Web Analytics token (cookie-free). Empty = disabled. */
   cfAnalyticsToken: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || '',
 
+  /**
+   * Community channels (marketing). Each one shows up in the footer, the "join" cards and the
+   * Organization structured data once it is set; empty = hidden.
+   */
+  social: {
+    whatsappChannel: import.meta.env.PUBLIC_WHATSAPP_CHANNEL_URL || '',
+    telegram: import.meta.env.PUBLIC_TELEGRAM_URL || '',
+    youtube: import.meta.env.PUBLIC_YOUTUBE_URL || '',
+    instagram: import.meta.env.PUBLIC_INSTAGRAM_URL || '',
+  },
+
+  /** Search engine ownership checks (the content value of each verification meta tag). */
+  verification: {
+    google: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION || '',
+    bing: import.meta.env.PUBLIC_BING_SITE_VERIFICATION || '',
+  },
+
+  /** IndexNow key (public by design): lets the deploy tell Bing and others which pages changed. */
+  indexNowKey: import.meta.env.PUBLIC_INDEXNOW_KEY || '',
+
   /** Time zone used to decide "today" for the question of the day. */
   timeZone: 'Asia/Kolkata',
 } as const;

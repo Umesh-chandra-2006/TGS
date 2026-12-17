@@ -118,7 +118,11 @@ const suggestions = ['Percentages', 'Fundamental Rights', 'Reasoning', 'Class 10
     history.replaceState(null, '', url);
     if (!q) { render([], ''); return; }
     const hits = await run(q);
-    if (my === seq) render(hits, q);
+    if (my === seq) {
+      render(hits, q);
+      // Analytics keeps only the latest query and sends it when the page is hidden.
+      dispatchEvent(new CustomEvent('tgs:search', { detail: { query: q, count: hits.length } }));
+    }
   }
 
   let t: number | undefined;

@@ -6,6 +6,8 @@ import QuestionOfDay from '../components/QuestionOfDay.astro';
 import AlertItem from '../components/AlertItem.astro';
 import ResourceRow from '../components/ResourceRow.astro';
 import MentorBanner from '../components/MentorBanner.astro';
+import ExamCountdown from '../components/ExamCountdown.astro';
+import Community from '../components/Community.astro';
 import { courses, examCourses, ncert, alerts, latestResources, totals, resources } from '../lib/catalog';
 import { site } from '../config/site';
 
@@ -21,7 +23,9 @@ const jsonLd = [
     name: site.fullName,
     alternateName: site.name,
     url: Astro.site?.href,
+    logo: new URL('/icons/icon-512.png', Astro.site).href,
     description: site.description,
+    ...(Object.values(site.social).some(Boolean) ? { sameAs: Object.values(site.social).filter(Boolean) } : {}),
   },
   {
     '@context': 'https://schema.org',
@@ -101,6 +105,8 @@ const jsonLd = [
     </div>
   </section>
 
+  <div class="section cd-wrap"><div class="wrap"><ExamCountdown /></div></div>
+
   {ncert && (
     <section class="section" aria-labelledby="ncert-h">
       <div class="wrap">
@@ -152,7 +158,8 @@ const jsonLd = [
   </section>
 
   <section class="section">
-    <div class="wrap">
+    <div class="wrap stack-lg">
+      <Community />
       <MentorBanner />
     </div>
   </section>
@@ -215,6 +222,8 @@ const jsonLd = [
     background: linear-gradient(135deg, var(--a-soft), var(--surface) 70%);
   }
   .ncert { position: relative; isolation: isolate; }
+  .cd-wrap:not(:has(.countdown)) { display: none; }
+  .stack-lg { display: grid; gap: 20px; }
   .ncert-art { position: absolute; z-index: -1; right: -18px; bottom: -22px; width: 300px; height: 190px; opacity: 0.13; }
   .ncert-copy { display: grid; gap: 10px; justify-items: start; }
   .ncert-copy .eyebrow { color: var(--a); }

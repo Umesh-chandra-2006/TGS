@@ -3,6 +3,7 @@
 // the script loads /data/questions.json and swaps in today's question by Indian time,
 // so the card stays current between deploys.
 import Icon from './Icon.astro';
+import ShareBar from './ShareBar.astro';
 import { questions, getCourse, formatDate } from '../lib/catalog';
 import { site } from '../config/site';
 
@@ -13,9 +14,10 @@ const pick = (d: string) => [...questions].reverse().find((q) => q.date <= d) ??
 const q = pick(todayIst);
 const course = q?.course ? getCourse(q.course) : undefined;
 const letters = ['A', 'B', 'C', 'D'];
+const challenge = (stem: string) => `Can you answer today's question? ${stem.length > 120 ? stem.slice(0, 117) + '...' : stem}`;
 ---
 {q && (
-  <section class:list={['qotd card', compact && 'compact']} data-qotd data-date={q.date} aria-labelledby="qotd-h">
+  <section class:list={['qotd card', compact && 'compact']} data-qotd data-imp="qotd" data-date={q.date} aria-labelledby="qotd-h">
     <header class="q-head">
       <span class="eyebrow"><Icon name="sparkle" size={16} /> Question of the day</span>
       <span class="q-date" data-q-date>{formatDate(q.date)}</span>
@@ -36,6 +38,7 @@ const letters = ['A', 'B', 'C', 'D'];
     <div class="q-result enter" data-q-result hidden aria-live="polite">
       <p class="q-verdict" data-q-verdict></p>
       <p class="q-exp" data-q-exp>{q.explanation}</p>
+      <ShareBar text={challenge(q.stem)} path="/practice/" campaign="qotd" label="Challenge a friend" class="q-share" />
     </div>
     <footer class="q-foot">
       <span class="q-streak enter" data-q-streak hidden><Icon name="target" size={16} /> <span></span></span>
@@ -45,6 +48,7 @@ const letters = ['A', 'B', 'C', 'D'];
 )}
 
 <script>
+  import { track } from '../scripts/analytics';
   type Q = { id: string; date: string; course?: string; subject?: string; stem: string; options: string[]; answer: number; explanation: string };
   const card = document.querySelector<HTMLElement>('[data-qotd]');
   const KEY = 'tgs-qotd';
@@ -95,6 +99,8 @@ const letters = ['A', 'B', 'C', 'D'];
     card.querySelector('[data-q-tag]')!.textContent = [courseTitle, q.subject].filter(Boolean).join(' · ');
     card.querySelector('[data-q-date]')!.textContent = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(q.date + 'T00:00:00Z'));
     card.querySelector('[data-q-exp]')!.textContent = q.explanation;
+    const bar = card.querySelector<HTMLElement>('[data-sharebar]');
+    if (bar) bar.dataset.text = `Can you answer today's question? ${q.stem.length > 120 ? q.stem.slice(0, 117) + '...' : q.stem}`;
     const opts = card.querySelector<HTMLElement>('[data-q-opts]')!;
     opts.dataset.answer = String(q.answer);
     opts.querySelectorAll<HTMLButtonElement>('.q-opt').forEach((b, i) => {
@@ -116,6 +122,7 @@ const letters = ['A', 'B', 'C', 'D'];
       write(log);
       reveal(i);
       showStreak();
+      track('qotd', i === Number(card.querySelector<HTMLElement>('[data-q-opts]')!.dataset.answer) ? 'right' : 'wrong');
     });
 
     const restore = () => {
@@ -194,6 +201,7 @@ const letters = ['A', 'B', 'C', 'D'];
   .q-verdict.ok { color: var(--ok); }
   .q-verdict.bad { color: var(--bad); }
   .q-exp { color: var(--ink-2); font-size: 0.94rem; }
+  .q-result :global(.q-share) { margin-top: 12px; }
   .q-foot { display: flex; justify-content: space-between; align-items: center; min-height: 8px; }
   .q-streak { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; color: var(--saffron-text); }
   .q-streak[hidden] { display: none; }

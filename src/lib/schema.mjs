@@ -86,16 +86,43 @@ export const questionSchema = z.object({
   explanation: z.string().min(5),
 });
 
+/** Marketing banner shown at the top of pages between two dates. */
+export const promoSchema = z.object({
+  id: slug,
+  text: z.string().min(5).max(140),
+  /** Internal path ("/courses/ssc/") or full https URL. */
+  link: z.string().regex(/^(\/|https:\/\/)/, 'start with / or https://').optional(),
+  cta: z.string().min(2).max(30).optional(),
+  start: isoDate,
+  end: isoDate,
+  /** Empty = every page; otherwise only that course's pages. */
+  courses: z.array(slug).default([]),
+  tone: z.enum(['brand', 'saffron', 'course']).default('brand'),
+});
+
+/** Upcoming exam for the countdown cards. */
+export const examSchema = z.object({
+  id: slug,
+  name: z.string().min(3).max(80),
+  course: slug,
+  date: isoDate,
+  /** true when the date is expected, not yet officially notified. */
+  tentative: z.boolean().default(false),
+  link: z.string().url().optional(),
+});
+
 export const coursesFileSchema = z.array(courseSchema);
 export const resourcesFileSchema = z.array(resourceSchema);
 export const alertsFileSchema = z.array(alertSchema);
 export const questionsFileSchema = z.array(questionSchema);
+export const promosFileSchema = z.array(promoSchema);
+export const examsFileSchema = z.array(examSchema);
 
 /**
  * Cross-checks that the schema alone cannot express. Returns a list of error strings.
  * @param {{courses: any[], resources: any[], alerts: any[], questions: any[]}} data
  */
-export function crossCheck({ courses, resources, alerts, questions }) {
+export function crossCheck({ courses, resources, alerts, questions, promos = [], exams = [] }) {
   const errors = [];
   const dup = (list, key, label) => {
     const seen = new Set();
@@ -144,5 +171,12 @@ export function crossCheck({ courses, resources, alerts, questions }) {
       if (!courseMap.has(cs)) errors.push(`alert ${a.id}: unknown course "${cs}"`);
   for (const q of questions)
     if (q.course && !courseMap.has(q.course)) errors.push(`question ${q.id}: unknown course "${q.course}"`);
+  dup(promos, 'id', 'promos');
+  for (const p of promos) {
+    if (p.end < p.start) errors.push(`promo ${p.id}: end ${p.end} is before start ${p.start}`);
+    for (const cs of p.courses) if (!courseMap.has(cs)) errors.push(`promo ${p.id}: unknown course "${cs}"`);
+  }
+  dup(exams, 'id', 'exams');
+  for (const x of exams) if (!courseMap.has(x.course)) errors.push(`exam ${x.id}: unknown course "${x.course}"`);
   return errors;
 }

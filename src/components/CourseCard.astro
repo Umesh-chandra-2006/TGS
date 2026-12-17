@@ -5,7 +5,7 @@ interface Props { course: Course }
 const { course: c } = Astro.props;
 const files = countFor(c.slug);
 ---
-<a href={`/courses/${c.slug}/`} class:list={['card card-link course', `accent-${c.accent}`]}>
+<a href={`/courses/${c.slug}/`} class:list={['card card-link course', `accent-${c.accent}`]} data-imp={`course:${c.slug}`}>
   <div class="cover art-dots" aria-hidden="true">
     <span class="course-art art" style={`--art: url(/art/${c.slug}.svg)`}></span>
     <span class="badge">{c.short}</span>

@@ -138,6 +138,47 @@ Add to `src/content/questions.json`, one per date (IST). `answer` is 0 for A, 1 
 
 Schedule a month ahead. If a day has no question, the latest earlier one is shown.
 
+## Show an announcement banner
+
+Add to `src/content/promos.json`. It shows at the top of every page (or only the listed courses'
+pages) from `start` to `end`, Indian time. Students can close it; it then stays closed for them.
+
+```json
+{
+  "id": "cgl-2027-notes",
+  "text": "New: full SSC CGL 2027 notes for every Tier 1 topic.",
+  "link": "/courses/ssc/",
+  "cta": "Open SSC notes",
+  "start": "2027-01-05",
+  "end": "2027-01-31",
+  "courses": [],
+  "tone": "brand"
+}
+```
+
+- `link`: a page on the site (`/courses/ssc/`) or a full `https://` address. Optional.
+- `courses`: empty for every page, or course slugs such as `["ssc", "rrb"]`.
+- `tone`: `brand` (indigo), `saffron` (highlight) or `course` (the course's own colour).
+- Only one banner shows at a time: the first live one in the file. Keep text under 140 characters.
+- The admin panel (Marketing tab) shows how often it was seen and clicked.
+
+## Add an exam countdown
+
+Add to `src/content/exams.json`. The home page shows the next four exams; each course page
+shows its own. Exams disappear the day after their date.
+
+```json
+{ "id": "ssc-cgl-2027-tier-1", "name": "SSC CGL 2027 Tier 1", "course": "ssc", "date": "2027-06-15", "tentative": true, "link": "https://ssc.gov.in/" }
+```
+
+Set `"tentative": true` until the official notification gives the date; the card then says
+"expected". Replace the four `Sample:` entries before launch.
+
+## After adding a course: its link-preview image
+
+Run `npm run og-images` (needs `npm ci` first). It draws `public/og/<course>.png`, the picture
+WhatsApp and Telegram show when someone shares a page of that course. Commit the image.
+
 ## Copyright
 
 Every file records its `source` and `licence`. Only publish material TGS wrote or has permission

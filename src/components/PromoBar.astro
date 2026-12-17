@@ -1,0 +1,104 @@
+---
+// Marketing banner above the header (src/content/promos.json). The build renders the promo that
+// is live on build day for this page; a tiny inline script then hides it before first paint if
+// it has ended since the build or the visitor dismissed it (localStorage, no cookies). Views and
+// clicks are counted as impressions ("promo:<id>") for the admin panel.
+import Icon from './Icon.astro';
+import { promos, getCourse } from '../lib/catalog';
+import { site } from '../config/site';
+
+interface Props { course?: string }
+const { course } = Astro.props;
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: site.timeZone }).format(new Date());
+const p = promos.find((x) => x.start <= today && x.end >= today && (!x.courses.length || (course && x.courses.includes(course))));
+const accent = p?.tone === 'course' && course ? getCourse(course)?.accent : undefined;
+const external = p?.link?.startsWith('http');
+---
+{p && (
+  <div
+    class:list={['promo', `tone-${p.tone}`, accent && `accent-${accent}`]}
+    data-promo={p.id}
+    data-end={p.end}
+    data-imp={`promo:${p.id}`}
+    role="region"
+    aria-label="Announcement"
+  >
+    <div class="wrap promo-in">
+      <Icon name="megaphone" size={18} class="promo-ic" />
+      <p class="promo-text">
+        {p.text}
+        {p.link && (
+          <>
+            {' '}
+            <a href={p.link} class="promo-cta" target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} data-track="promo" data-target={p.id}>
+              {p.cta ?? 'Learn more'} <Icon name="arrow" size={15} />
+            </a>
+          </>
+        )}
+      </p>
+      <button type="button" class="promo-x" data-promo-x aria-label="Dismiss announcement"><Icon name="x" size={18} /></button>
+    </div>
+  </div>
+)}
+{p && (
+  <script is:inline>
+    (function () {
+      var el = document.currentScript.previousElementSibling;
+      var id = el.dataset.promo;
+      var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+      var gone = false;
+      try { gone = JSON.parse(localStorage.getItem('tgs-promo-x') || '[]').indexOf(id) > -1; } catch (e) {}
+      if (gone || today > el.dataset.end) el.remove();
+    })();
+  </script>
+)}
+
+<script>
+  document.addEventListener('click', (e) => {
+    const x = (e.target as Element).closest('[data-promo-x]');
+    const bar = x?.closest<HTMLElement>('[data-promo]');
+    if (!bar) return;
+    try {
+      const list: string[] = JSON.parse(localStorage.getItem('tgs-promo-x') || '[]');
+      localStorage.setItem('tgs-promo-x', JSON.stringify([...new Set([...list, bar.dataset.promo!])].slice(-20)));
+    } catch {}
+    bar.classList.add('is-leaving');
+    const done = () => bar.remove();
+    bar.addEventListener('transitionend', done, { once: true });
+    setTimeout(done, 300);
+  });
+</script>
+
+<style>
+  .promo {
+    --bg: var(--brand); --fg: #fff;
+    background: var(--bg); color: var(--fg);
+    display: grid; grid-template-rows: 1fr;
+    transition: grid-template-rows var(--t-enter) var(--ease-out), opacity var(--t-hover) ease;
+  }
+  .promo.tone-saffron { --bg: var(--saffron-soft); --fg: var(--ink); border-bottom: 1px solid color-mix(in srgb, var(--saffron) 40%, transparent); }
+  .promo.tone-course { --bg: var(--a-soft); --fg: var(--ink); }
+  .promo.is-leaving { grid-template-rows: 0fr; opacity: 0; }
+  .promo-in { display: flex; align-items: center; gap: 10px; min-height: 0; overflow: hidden; padding-block: 8px; }
+  .promo :global(.promo-ic) { flex: none; color: var(--saffron); }
+  .promo.tone-brand :global(.promo-ic) { color: var(--saffron); }
+  .promo.tone-saffron :global(.promo-ic) { color: #b06d00; }
+  :root[data-theme='dark'] .promo.tone-saffron :global(.promo-ic) { color: var(--saffron); }
+  .promo-text { margin: 0; flex: 1; font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
+  .promo-cta {
+    display: inline-flex; align-items: center; gap: 4px; color: inherit; font-weight: 800;
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); white-space: nowrap;
+  }
+  .promo-x {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -10px -8px 0;
+    border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer;
+    transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
+  }
+  .promo-x:active { transform: scale(var(--press)); }
+  @media (hover: hover) and (pointer: fine) {
+    .promo-x:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+    .promo-cta:hover { text-decoration-color: currentColor; }
+  }
+  @media (prefers-reduced-motion: reduce) { .promo { transition: opacity var(--t-hover) ease; } }
+</style>

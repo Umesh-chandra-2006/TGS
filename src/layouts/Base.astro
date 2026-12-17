@@ -5,6 +5,7 @@ import fontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-s
 import Header from '../components/Header.astro';
 import TabBar from '../components/TabBar.astro';
 import Footer from '../components/Footer.astro';
+import PromoBar from '../components/PromoBar.astro';
 import { site } from '../config/site';
 
 interface Props {
@@ -17,8 +18,13 @@ interface Props {
   noindex?: boolean;
   /** Course name used to prefill the mentor WhatsApp message. */
   mentorContext?: string;
+  /** Course slug: targets course promos and picks the course's link-preview image. */
+  course?: string;
+  /** Link-preview image path; defaults to the course's image, then the site's. */
+  ogImage?: string;
 }
-const { title, description = site.description, section, jsonLd, noindex = false, mentorContext } = Astro.props;
+const { title, description = site.description, section, jsonLd, noindex = false, mentorContext, course } = Astro.props;
+const ogImage = Astro.props.ogImage ?? (course ? `/og/${course}.png` : '/og.png');
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: ${site.fullName} | Free exam notes`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -43,8 +49,14 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? `${site.name}: ${site.fullName}`} />
+    <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary_large_image" />
+    {site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
+    {site.verification.bing && <meta name="msvalidate.01" content={site.verification.bing} />}
     <script is:inline>
       // Apply the saved or system theme before first paint (localStorage, no cookies).
       (function () {
@@ -59,6 +71,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <PromoBar course={course} />
     <Header section={section} mentorContext={mentorContext} />
     <main id="main">
       <slot />

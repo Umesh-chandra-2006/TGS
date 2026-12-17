@@ -14,7 +14,13 @@ at build time from files in `src/content/`. There is no database and no server t
 - **Files**: binaries live in Cloudflare R2, referenced by `storageKey`. `public/files/` holds
   *sample* placeholder files for local dev only; it is deleted from `dist` before deploy.
 - **Search**: Pagefind, built after `astro build`; fallback index at `/data/resources.json`.
-- **API** (optional): Cloudflare Worker in `worker/` for `/api/qotd`, `/api/hit`, `/api/counts`.
+- **API**: Cloudflare Worker in `worker/` with D1 (`schema.sql`): `/api/collect` (analytics
+  beacon), `/api/counts`, `/api/qotd`, `/api/admin/*` (Bearer `ADMIN_TOKEN`), daily cron for the
+  Search Console sync. Logic in plain JS (`collect.js`, `admin.js`, `gsc.js`) so tests run in Node.
+- **Admin panel**: `/admin/` (`src/pages/admin/`, `src/scripts/admin/`): static page, data from
+  the Worker; demo data when no API is set. Never linked, indexed or put in the sitemap.
+- **SEO**: every build runs `scripts/seo-audit.mjs` (errors fail the build, report at
+  `/admin/seo-audit.json`); IndexNow ping after deploy; link previews in `public/og/`.
 - **Hosting**: Cloudflare Pages. CI/deploy in `.github/workflows/`: `ci`, `preview`, `deploy`
   (+ daily rebuild), `uptime` (every 5 min), `backup` (weekly), `weekly` (audit, dead files).
   Each skips its Cloudflare steps with a warning until the secrets exist; keep it that way.
@@ -27,7 +33,9 @@ at build time from files in `src/content/`. There is no database and no server t
 | Dev server | `npm run dev` (port 4321) |
 | Validate content | `npm run validate` (add `-- --files` to require every file locally) |
 | Tests | `npm test` |
-| Full build (validate, Astro, Pagefind) | `npm run build` |
+| Full build (validate, Astro, Pagefind, SEO audit) | `npm run build` |
+| SEO audit only (after build) | `npm run check:seo` |
+| Redraw link-preview images (new course) | `npm run og-images` |
 | Link check / perf budget (after build) | `npm run check:links` / `npm run check:budget` |
 | Everything CI runs | `npm run check` (after `npm run build`) |
 | Add a notes file | `npm run manifest:add -- --file <path> --course <slug> --subject <slug> [--topic <slug>] [--class N] --title "..."` |
@@ -45,6 +53,7 @@ Builds take about 2 minutes on Windows; run long commands in the background.
   (NCERT only, required there), `type` (`pdf`|`ppt`), `sizeBytes`, `storageKey`, `checksum`
   (`sha256:<hex>`), `updated`, `language`, `source`, `licence`.
 - `alerts.json`: dated `exam-alert` / `current-affairs` entries. `questions.json`: one MCQ per date.
+- `promos.json`: dated announcement banners. `exams.json`: exam dates for countdowns.
 
 ## Naming rules
 
@@ -57,8 +66,12 @@ Builds take about 2 minutes on Windows; run long commands in the background.
 
 - Hosting and deploy config: `.github/workflows/*`, `worker/wrangler.toml`, `public/_headers`.
 - Public URLs: route structure under `src/pages/`, existing resource ids and storage keys.
-- Analytics and privacy behaviour: `src/scripts/client.ts` tracking, the analytics beacon, the
-  privacy page. The site must never set cookies or collect personal data.
+- Analytics and privacy behaviour: `src/scripts/analytics.ts`, `worker/src/collect.js`, the
+  privacy page. The site must never set cookies or collect personal data: the Worker stores
+  per-day totals only (no IP, user agent, ID or fingerprint), drops personal-looking search
+  terms, and nothing is sent under GPC/DNT. Any new signal must be listed on the privacy page.
+- The admin panel's access model (`ADMIN_TOKEN`, Cloudflare Access) and `/admin/` staying
+  noindex, out of the sitemap and out of robots.
 - The content schema's required fields.
 
 ## Design system (`src/styles/global.css`)
@@ -76,10 +89,15 @@ Motion follows the `emil-design-eng` skill (`.agents/skills/emil-design-eng/SKIL
   reveals. No animation for keyboard-driven or per-keystroke changes (search, filters, "/").
 - Reduced motion keeps opacity and colour changes and removes movement (`--press: 1`, `--enter-y: 0`).
 
+Admin charts follow the dataviz rules: one y-axis (never dual), legend plus direct labels, a
+table view and CSV for every chart, colours `--c1`/`--c2` and status `--st-*` (validated), text
+via `textContent` only (search terms are user input).
+
 Course artwork: one line drawing per course in `public/art/<course-slug>.svg` (viewBox 320x200,
 black 3px strokes, no fill, no text). It is applied with the `.course-art` utility as a CSS mask
 (`style="--art: url(/art/<slug>.svg)"`), so it always takes the course accent and works in both
-themes. A new course needs a new drawing; without one the art area is simply empty.
+themes. A new course needs a new drawing; without one the art area is simply empty. Then run
+`npm run og-images` for its link-preview image.
 
 ## How to work here
 

@@ -15,6 +15,8 @@ import {
   resourcesFileSchema,
   alertsFileSchema,
   questionsFileSchema,
+  promosFileSchema,
+  examsFileSchema,
   crossCheck,
 } from '../src/lib/schema.mjs';
 
@@ -50,8 +52,10 @@ const courses = check(coursesFileSchema, rawCourses, 'courses');
 const resources = check(resourcesFileSchema, await readJson(path.join(content, 'resources.json')), 'resources.json');
 const alerts = check(alertsFileSchema, await readJson(path.join(content, 'alerts.json')), 'alerts.json');
 const questions = check(questionsFileSchema, await readJson(path.join(content, 'questions.json')), 'questions.json');
+const promos = check(promosFileSchema, await readJson(path.join(content, 'promos.json')), 'promos.json');
+const exams = check(examsFileSchema, await readJson(path.join(content, 'exams.json')), 'exams.json');
 
-if (!errors.length) errors.push(...crossCheck({ courses, resources, alerts, questions }));
+if (!errors.length) errors.push(...crossCheck({ courses, resources, alerts, questions, promos, exams }));
 
 // File integrity: when a file is present locally (sample files or a staged upload),
 // its size and checksum must match the manifest.
@@ -83,5 +87,5 @@ if (errors.length) {
 }
 console.log(
   `Content OK: ${courses.length} courses, ${resources.length} resources (${checkedFiles} files verified), ` +
-    `${alerts.length} alerts, ${questions.length} questions.`,
+    `${alerts.length} alerts, ${questions.length} questions, ${promos.length} promos, ${exams.length} exams.`,
 );

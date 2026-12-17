@@ -5,6 +5,8 @@ import {
   resourcesFileSchema,
   alertsFileSchema,
   questionsFileSchema,
+  promosFileSchema,
+  examsFileSchema,
   crossCheck,
   type courseSchema,
   type subjectSchema,
@@ -12,10 +14,14 @@ import {
   type resourceSchema,
   type alertSchema,
   type questionSchema,
+  type promoSchema,
+  type examSchema,
 } from './schema.mjs';
 import resourcesRaw from '../content/resources.json';
 import alertsRaw from '../content/alerts.json';
 import questionsRaw from '../content/questions.json';
+import promosRaw from '../content/promos.json';
+import examsRaw from '../content/exams.json';
 import { site } from '../config/site';
 
 export type Course = z.infer<typeof courseSchema>;
@@ -24,6 +30,8 @@ export type Topic = z.infer<typeof topicSchema>;
 export type Resource = z.infer<typeof resourceSchema>;
 export type Alert = z.infer<typeof alertSchema>;
 export type Question = z.infer<typeof questionSchema>;
+export type Promo = z.infer<typeof promoSchema>;
+export type Exam = z.infer<typeof examSchema>;
 
 const courseModules = import.meta.glob<{ default: unknown }>('../content/courses/*.json', { eager: true });
 
@@ -36,8 +44,13 @@ export const questions: Question[] = questionsFileSchema
   .parse(questionsRaw)
   .sort((a, b) => a.date.localeCompare(b.date));
 
+/** Marketing banners; which one shows is decided per page in the browser (dates move). */
+export const promos: Promo[] = promosFileSchema.parse(promosRaw);
+/** Upcoming exams for the countdown cards, soonest first. */
+export const exams: Exam[] = examsFileSchema.parse(examsRaw).sort((a, b) => a.date.localeCompare(b.date));
+
 {
-  const problems = crossCheck({ courses, resources, alerts, questions });
+  const problems = crossCheck({ courses, resources, alerts, questions, promos, exams });
   if (problems.length) throw new Error('Content errors:\n' + problems.join('\n'));
 }
 

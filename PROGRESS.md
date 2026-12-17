@@ -3,7 +3,7 @@
 What is built, how it was checked, and what is left. Setup and operating steps are in
 [HANDOVER.md](HANDOVER.md).
 
-_Last updated: 17 December 2026 (commit after `a4a356d` on `main`)._
+_Last updated: 17 December 2026 (branch `feat/admin-seo-marketing`)._
 
 ## Summary
 
@@ -13,6 +13,7 @@ _Last updated: 17 December 2026 (commit after `a4a356d` on `main`)._
 | UI and UX | ✅ Done: researched design, light and dark themes, mobile first, course artwork |
 | Content workflow (single file and bulk import) | ✅ Done |
 | CI, previews, deploy, uptime, backups, dependency updates | ✅ Built; Cloudflare steps wait for accounts |
+| Beyond the HLD: admin panel, SEO and marketing | ✅ Built and tested locally (Worker on Wrangler's local D1); needs Cloudflare and Search Console to go live |
 | Real content (notes, alerts, questions after 31 Dec 2026) | ⏳ Waiting for TGS |
 | Go-live (domain, Cloudflare, secrets) | ⏳ Waiting for the owner (HANDOVER.md, section 4) |
 
@@ -28,13 +29,29 @@ _Last updated: 17 December 2026 (commit after `a4a356d` on `main`)._
 | F6 | WhatsApp mentor with course name prefilled | ✅ | Number is a placeholder until `PUBLIC_WHATSAPP_NUMBER` is set |
 | F7 | Search over titles, subjects and tags | ✅ | Pagefind in the browser; `/` shortcut |
 | F8 | Team content workflow with review | ✅ | `manifest:add`, bulk `import`, validation, PR previews |
-| F9 | Cookie-free analytics, views and downloads per file | 🟡 | Code ready; needs the analytics token and the Worker deployed |
+| F9 | Cookie-free analytics, views and downloads per file | 🟡 | Worker + D1 and admin panel built and tested locally; needs the Worker deployed |
+
+Beyond the HLD (requested 17 Dec 2026: "SEO metrics and impressions detection, an admin panel,
+marketing"):
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Analytics beacon and collector | ✅ | Page views, visits, daily visitors, sources and UTM campaigns, country, device, language, theme, file opens and downloads, shares, site search terms (personal-looking ones dropped), impressions and clicks of key elements, Core Web Vitals. Per-day totals only |
+| Admin panel `/admin/` | ✅ | Overview with tips, Traffic, Content (content gaps from search), SEO, Marketing, Health tabs; date ranges; CSV and JSON export; table view for every chart; demo mode; token login; light, dark and mobile |
+| Search Console | 🟡 | Daily sync, clicks and impressions charts, queries, pages, opportunities. Needs the service account |
+| On-page SEO audit | ✅ | Runs on every build; errors fail the build; report in the admin panel |
+| Verification tags, IndexNow | 🟡 | Built; need the tokens and key |
+| Link previews | ✅ | Per-course images (`public/og/`), image size and alt tags |
+| Announcements, exam countdowns | ✅ | `promos.json`, `exams.json` (exam dates are samples) |
+| Share bars, community links | ✅ | WhatsApp, Telegram, copy link (tagged for attribution) on notes, courses and the daily question; channels appear once set |
+| Campaign link builder, QR codes, poster | ✅ | Admin > Marketing |
+| Installable offline app | ✅ | Service worker (pages a student opened work offline), install button |
 
 | Non-functional target (HLD) | Status | Evidence |
 | --- | --- | --- |
-| First page under 150 KB of HTML, CSS and JS | ✅ | Home page 87.5 KB raw, 20.9 KB gzip; checked in CI |
+| First page under 150 KB of HTML, CSS and JS | ✅ | Home page 107.6 KB raw, 25.6 KB gzip; checked in CI |
 | LCP under 2.5 s on 4G | 🟡 | Static, small pages with one preloaded font; to measure on the live site |
-| Search visibility | ✅ | Static HTML, sitemap, robots, structured data for courses, files and breadcrumbs |
+| Search visibility | ✅ | Static HTML, sitemap, robots, structured data, build-time SEO audit (score 96/100, 0 errors), Search Console and IndexNow ready |
 | Security and privacy | ✅ | HTTPS headers, CSP, no cookies, no personal data |
 | Maintainability: new content needs no code | ✅ | Content-only changes; schema and cross-checks in CI |
 | Observability: uptime and error alerts | ✅ | Uptime workflow every 5 min with e-mail and webhook; external monitor recommended |
@@ -51,17 +68,26 @@ _Last updated: 17 December 2026 (commit after `a4a356d` on `main`)._
 | 17 Dec 2026 | `ce6b2c1` | Node 22.23.4+ required by Astro 7.5 |
 | 17 Dec 2026 | `eca0151` | Bulk import of a folder of notes (`npm run import`) with dry-run report |
 | 17 Dec 2026 | `a4a356d` | Course line drawings on cards, heroes and the NCERT band; PNG app icons; footer button fix; uptime and backup workflows |
-| 17 Dec 2026 | this commit | Handover and progress docs; README, CLAUDE.md and content guide brought up to date |
+| 17 Dec 2026 | `c455e36` | Handover and progress docs; README, CLAUDE.md and content guide brought up to date |
+| 17 Dec 2026 | branch `feat/admin-seo-marketing` | Admin panel, D1 analytics, Search Console sync, SEO audit, IndexNow, link previews, announcements, exam countdowns, share bars, community links, campaign links and QR posters, offline app. Leftover Dependabot branches deleted |
 
 ## How it was checked
 
-Latest run (17 Dec 2026), locally and in GitHub Actions:
+Latest run (17 Dec 2026, branch `feat/admin-seo-marketing`), locally:
 
-- Content check: 7 courses, 129 files (all sizes and checksums verified), 8 alerts, 31 questions.
-- Tests: 19 of 19 pass (content rules, cross-checks, bulk importer, CLI dry run).
-- Build: 187 pages; Pagefind indexed 170 pages.
-- Link check: 9,558 internal links, none broken.
-- Page budget: home 87.5 KB raw (limit 150 KB).
+- Content check: 7 courses, 129 files (all sizes and checksums verified), 8 alerts, 31 questions,
+  1 promo, 4 exams.
+- Tests: 37 of 37 pass (adds the analytics collector, admin date ranges, SEO audit rules,
+  IndexNow diff, Search Console JWT and sync, promo and exam rules).
+- Build: 189 pages; Pagefind indexed 170; SEO audit 0 errors, 11 warnings (long titles).
+- Link check: 10,171 internal links, none broken.
+- Page budget: home 107.6 KB raw, 25.6 KB gzip (limit 150 KB; was 87.5 KB before the banner, countdown, community card and analytics).
+- Worker run locally (Wrangler, local D1): beacons from real browsing stored as totals; bots,
+  bad paths and phone-number searches refused; admin API refuses a wrong token; Search Console
+  sync skips cleanly without credentials.
+- Browser review of the new parts: admin panel live (local Worker) and demo, every tab, light
+  and dark, desktop and phone; promo dismiss; countdowns; share bars; community card; service
+  worker registration.
 - Security audit: no high-severity issues.
 - Browser review: light and dark themes, desktop and mobile, home, courses, course and subject
   pages, file page, library, updates, practice, search, about; no console errors.
@@ -69,8 +95,8 @@ Latest run (17 Dec 2026), locally and in GitHub Actions:
   then reverted.
 - Uptime check script tried against a running and a stopped local server.
 
-Not yet run for real: Cloudflare deploy, R2 upload, the Worker, the off-site backup copy and
-the uptime check against a live domain. These need the accounts in HANDOVER.md.
+Not yet run for real: Cloudflare deploy, R2 upload, the Worker on Cloudflare, Search Console
+sync, IndexNow, the off-site backup copy and the uptime check against a live domain. These need the accounts in HANDOVER.md.
 
 ## Decisions
 
@@ -83,6 +109,10 @@ the uptime check against a live domain. These need the accounts in HANDOVER.md.
 | Course art as CSS-masked SVG line drawings | Tiny, cached once, takes each course colour in both themes, no stock photo licences |
 | Deploy steps skip instead of fail without Cloudflare | Keeps CI green and useful before accounts exist |
 | Bulk import is a dry run by default | The team sees every title and problem before anything changes |
+| Analytics as per-day totals in D1, no IDs | Answers "what works" without personal data or cookies; D1 upserts are exact and cheap |
+| Admin panel as a static page + token-protected API | No server to run; Cloudflare Access recommended as a second lock |
+| Charts hand-written in SVG | No chart library in the bundle; follows the dataviz rules (one axis, table view, validated colours) |
+| SEO errors fail the build | A missing title or canonical never reaches the live site |
 | Committed straight to `main` for the dependency and feature merges | Requested by the owner during setup. From now on: branch and pull request (CLAUDE.md) |
 
 ## What is left
@@ -93,10 +123,14 @@ In order of priority:
    branch protection. HANDOVER.md, section 4.
 2. **Real content** (TGS team): import the notes course by course, replace sample alerts,
    schedule daily questions from 1 January 2027, confirm source and licence per file.
-3. **Switch on F9** (owner): analytics token and Worker deploy.
-4. **Backups** (owner): read-only R2 token and the second bucket.
-5. **Before announcing**: privacy page legal review, load test, measure LCP on the live site.
+3. **Switch on analytics, the admin panel and Search Console** (owner): HANDOVER.md go-live
+   steps 11 to 16 (D1, `ADMIN_TOKEN`, Cloudflare Access, service account, IndexNow key,
+   community links).
+4. **Marketing content** (TGS team): real exam dates in `exams.json`, announcements in
+   `promos.json`.
+5. **Backups** (owner): read-only R2 token and the second bucket.
+6. **Before announcing**: privacy page legal review, load test, measure LCP on the live site.
 
-Possible next improvements (not in the HLD): Telugu interface, per-course social share images,
-a "recently viewed" list kept on the device, and direct R2 uploads if the library grows past a
-few GB.
+Possible next improvements: Telugu interface, a "recently viewed" list kept on the device,
+shorter titles for the 10 longest note pages (SEO audit warnings), a weekly e-mail summary from
+the Worker, and direct R2 uploads if the library grows past a few GB.

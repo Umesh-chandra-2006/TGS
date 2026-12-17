@@ -4,6 +4,8 @@ import CourseHero from '../../../components/CourseHero.astro';
 import Icon from '../../../components/Icon.astro';
 import ResourceRow from '../../../components/ResourceRow.astro';
 import MentorBanner from '../../../components/MentorBanner.astro';
+import ExamCountdown from '../../../components/ExamCountdown.astro';
+import ShareBar from '../../../components/ShareBar.astro';
 import { courses, resourcesFor, countFor, classBands, type Course } from '../../../lib/catalog';
 
 export function getStaticPaths() {
@@ -34,6 +36,7 @@ const jsonLd = {
   section="courses"
   jsonLd={jsonLd}
   mentorContext={course.fullTitle}
+  course={course.slug}
 >
   <CourseHero
     course={course}
@@ -140,12 +143,17 @@ const jsonLd = {
   </div>
 
   <section class="section">
-    <div class="wrap"><MentorBanner context={course.fullTitle} /></div>
+    <div class="wrap stack-lg">
+      <ExamCountdown course={course.slug} title={`${course.title} exam countdown`} />
+      <ShareBar text={`Free ${course.fullTitle} notes, PDF and PPT, no sign-up:`} campaign="course" label="Share this course" />
+      <MentorBanner context={course.fullTitle} />
+    </div>
   </section>
 </Base>
 
 <style>
   .mb { margin-bottom: 16px; }
+  .stack-lg { display: grid; gap: 24px; }
   .subjects { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
   .subject { overflow: hidden; }
   .subject-head {

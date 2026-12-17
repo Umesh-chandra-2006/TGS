@@ -1,0 +1,39 @@
+---
+// Shown by the service worker when a page is opened without a connection and was not saved.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="You are offline" noindex>
+  <div class="wrap off">
+    <span class="off-ic"><Icon name="wifi-off" size={30} /></span>
+    <h1>You are offline</h1>
+    <p class="lead">This page has not been saved on this phone yet. Pages you opened before still work without internet.</p>
+    <ul class="off-list" role="list" data-saved hidden></ul>
+    <button type="button" class="btn btn-primary" onclick="location.reload()"><Icon name="refresh" /> Try again</button>
+  </div>
+</Base>
+<script>
+  // List pages this browser has saved, so a student can keep studying offline.
+  (async () => {
+    if (!('caches' in window)) return;
+    const list = document.querySelector<HTMLElement>('[data-saved]')!;
+    const keys = (await caches.open('tgs-pages-v1').then((c) => c.keys()).catch(() => [])) as Request[];
+    const items = keys.map((r) => new URL(r.url)).filter((u) => u.pathname !== '/offline/').slice(0, 12);
+    for (const u of items) {
+      const a = document.createElement('a');
+      a.href = u.pathname;
+      a.textContent = u.pathname === '/' ? 'Home' : decodeURIComponent(u.pathname).replace(/^\/|\/$/g, '').replace(/[-/]/g, ' ');
+      const li = document.createElement('li');
+      li.append(a);
+      list.append(li);
+    }
+    list.hidden = !items.length;
+  })();
+</script>
+<style>
+  .off { display: grid; gap: 16px; justify-items: start; padding-block: clamp(40px, 8vw, 96px); max-width: 620px; }
+  .off-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--surface-2); color: var(--ink-2); }
+  .lead { color: var(--ink-2); }
+  .off-list { display: grid; gap: 6px; padding: 0; list-style: none; }
+  .off-list a { text-transform: capitalize; font-weight: 650; }
+</style>

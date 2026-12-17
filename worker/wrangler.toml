@@ -2,13 +2,29 @@ name = "tgs-api"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
-# Serve the API under the site's domain, e.g. https://tgs.example.in/api/*
+# Serve the API under the site's own domain (https://<domain>/api/*), so the browser never
+# makes a cross-site request and the site's Content-Security-Policy ('self') allows it.
 # TODO(open question): set the real domain once confirmed.
 routes = [{ pattern = "tgs.example.in/api/*", zone_name = "tgs.example.in" }]
 
 [vars]
 SITE_ORIGIN = "https://tgs.example.in"
+# Search Console property the service account can read, e.g. "sc-domain:tgs.in".
+GSC_PROPERTY = ""
 
-[[kv_namespaces]]
-binding = "COUNTS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+# Analytics counters and Search Console data. Create with:
+#   npx wrangler d1 create tgs-analytics
+# then paste the id below and apply the schema:
+#   npx wrangler d1 execute tgs-analytics --remote --file=schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "tgs-analytics"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Daily at 08:00 IST: Search Console sync and data retention.
+[triggers]
+crons = ["30 2 * * *"]
+
+# Secrets (never in this file):
+#   npx wrangler secret put ADMIN_TOKEN            # long random string, 24+ characters
+#   npx wrangler secret put GSC_SERVICE_ACCOUNT    # the service account's JSON key, pasted whole

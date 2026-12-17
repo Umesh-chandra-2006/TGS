@@ -1,0 +1,6 @@
+[
+  { "id": "sample-ssc-cgl-tier-1", "name": "Sample: SSC CGL Tier 1", "course": "ssc", "date": "2027-06-15", "tentative": true },
+  { "id": "sample-rrb-ntpc-cbt-1", "name": "Sample: RRB NTPC CBT 1", "course": "rrb", "date": "2027-04-20", "tentative": true },
+  { "id": "sample-police-constable-written", "name": "Sample: Police Constable written test", "course": "pc", "date": "2027-03-08", "tentative": true },
+  { "id": "sample-group-2-prelims", "name": "Sample: Group 2 prelims", "course": "group-2", "date": "2027-08-01", "tentative": true }
+]

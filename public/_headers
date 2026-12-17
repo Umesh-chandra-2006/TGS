@@ -22,3 +22,11 @@
 
 /icons/*
   Cache-Control: public, max-age=604800
+
+/og/*
+  Cache-Control: public, max-age=604800
+
+# Private analytics panel: never indexed, never cached by shared caches.
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-cache

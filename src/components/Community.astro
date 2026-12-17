@@ -1,0 +1,58 @@
+---
+// Marketing: "join the community" card. Shows only the channels that are configured
+// (PUBLIC_WHATSAPP_CHANNEL_URL, PUBLIC_TELEGRAM_URL, PUBLIC_YOUTUBE_URL, PUBLIC_INSTAGRAM_URL);
+// with none set, it renders nothing.
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+
+const channels = (
+  [
+    ['whatsappChannel', 'WhatsApp channel', 'whatsapp', 'Daily question and new notes'],
+    ['telegram', 'Telegram', 'telegram', 'Updates and exam alerts'],
+    ['youtube', 'YouTube', 'youtube', 'Classes and explainers'],
+    ['instagram', 'Instagram', 'instagram', 'Quick revision posts'],
+  ] as const
+)
+  .map(([key, label, icon, blurb]) => ({ key, label, icon, blurb, url: site.social[key] }))
+  .filter((c) => c.url);
+---
+{channels.length > 0 && (
+  <section class="community card" aria-labelledby="comm-h" data-imp="community">
+    <div class="comm-copy">
+      <span class="eyebrow">Free, always</span>
+      <h2 id="comm-h">Study with the TGS community</h2>
+      <p>Get the daily question, new notes and exam alerts where you already are.</p>
+    </div>
+    <ul class="comm-list" role="list">
+      {channels.map((c) => (
+        <li>
+          <a href={c.url} class={`comm-btn is-${c.icon}`} target="_blank" rel="noopener" data-track="outbound" data-target={`community-${c.icon}`}>
+            <Icon name={c.icon} size={22} />
+            <span><b>{c.label}</b><small>{c.blurb}</small></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .community { display: grid; gap: 18px; padding: clamp(18px, 3vw, 28px); background: var(--brand-soft); border-color: transparent; }
+  @media (min-width: 860px) { .community { grid-template-columns: 1fr 1.2fr; align-items: center; } }
+  .comm-copy h2 { margin: 6px 0 6px; }
+  .comm-copy p { margin: 0; color: var(--ink-2); }
+  .comm-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); list-style: none; margin: 0; padding: 0; }
+  .comm-btn {
+    display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none;
+    transition: transform var(--t-press) var(--ease-out), border-color var(--t-hover) ease;
+  }
+  .comm-btn:active { transform: scale(var(--press)); }
+  .comm-btn span { display: grid; line-height: 1.25; }
+  .comm-btn small { color: var(--ink-3); font-size: 0.8rem; }
+  .is-whatsapp :global(svg) { color: #1f9e55; }
+  .is-telegram :global(svg) { color: #2a9fd6; }
+  .is-youtube :global(svg) { color: #e5302f; }
+  .is-instagram :global(svg) { color: #d6336c; }
+  @media (hover: hover) and (pointer: fine) { .comm-btn:hover { border-color: var(--ink-3); } }
+</style>

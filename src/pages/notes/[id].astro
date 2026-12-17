@@ -6,7 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import ResourceRow from '../../components/ResourceRow.astro';
 import MentorBanner from '../../components/MentorBanner.astro';
-import ShareButton from '../../components/ShareButton.astro';
+import ShareBar from '../../components/ShareBar.astro';
 import { resources, subjectOf, fileUrl, formatSize, formatDate, resourcesFor, type Resource } from '../../lib/catalog';
 
 export function getStaticPaths() {
@@ -59,11 +59,12 @@ const jsonLd = {
 };
 ---
 <Base
-  title={`${r.title} | ${course.title} ${subject.title}`}
+  title={`${r.title} | ${course.title}`}
   description={r.description ?? `Free ${isPdf ? 'PDF' : 'PPT'} notes: ${r.title}. ${course.fullTitle}, ${subject.title}.`}
   section="library"
   jsonLd={jsonLd}
   mentorContext={mentor}
+  course={course.slug}
 >
   <div class={`wrap note accent-${course.accent}`}>
     <Breadcrumbs items={crumbs} />
@@ -101,8 +102,8 @@ const jsonLd = {
           >
             <Icon name="download" /> Download · {formatSize(r.sizeBytes)}
           </a>
-          <ShareButton title={r.title} text={`${r.title}: free ${course.title} notes from TGS`} />
         </div>
+        <ShareBar text={`${r.title}: free ${course.title} notes from TGS`} campaign="note" label="Send to a friend" class="note-share" />
         <dl class="facts" data-pagefind-ignore>
           {facts.map((f) => (
             <div><dt>{f.k}</dt><dd>{f.v}</dd></div>

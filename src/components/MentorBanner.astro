@@ -6,7 +6,7 @@ const { context, title = 'Stuck on a topic?' } = Astro.props;
 const wa = whatsappLink(context);
 ---
 {wa && (
-  <aside class="mentor" aria-label="Mentor support" data-pagefind-ignore>
+  <aside class="mentor" aria-label="Mentor support" data-pagefind-ignore data-imp="mentor-banner">
     <div class="icon"><Icon name="whatsapp" size={28} /></div>
     <div class="copy">
       <h2>{title}</h2>

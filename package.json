@@ -7,15 +7,17 @@
   "scripts": {
     "dev": "astro dev",
     "validate": "node scripts/validate-content.mjs",
-    "build": "node scripts/validate-content.mjs && astro build && pagefind --site dist",
-    "check": "npm run validate && npm test && npm run check:links && npm run check:budget",
+    "build": "node scripts/validate-content.mjs && astro build && pagefind --site dist && node scripts/seo-audit.mjs",
+    "check": "npm run validate && npm test && npm run check:links && npm run check:budget && npm run check:seo",
     "preview": "astro preview",
     "check:budget": "node scripts/check-budget.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test": "node --test tests/*.test.mjs",
     "sample-files": "python scripts/make_sample_files.py",
     "manifest:add": "node scripts/add-resource.mjs",
-    "import": "node scripts/import-folder.mjs"
+    "import": "node scripts/import-folder.mjs",
+    "og-images": "node scripts/make-og-images.mjs",
+    "check:seo": "node scripts/seo-audit.mjs"
   },
   "engines": {
     "node": ">=22.23.4"
@@ -23,9 +25,11 @@
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "astro": "^7.5.1",
+    "qrcode-generator": "^2.0.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "pagefind": "^1.6.0"
   }
 }

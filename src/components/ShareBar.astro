@@ -1,0 +1,93 @@
+---
+// Marketing: one-tap sharing to WhatsApp and Telegram (where Indian aspirants actually share),
+// plus copy link. Shared links carry utm tags, so the admin panel can show how many visits
+// each channel brings. Text can be changed at runtime through data-text (the daily question
+// does this when it swaps in today's question).
+import Icon from './Icon.astro';
+interface Props {
+  text: string;
+  /** Path to share; defaults to the current page. */
+  path?: string;
+  /** utm_campaign value, e.g. "note", "course", "qotd". */
+  campaign: string;
+  label?: string;
+  class?: string;
+}
+const { text, path = Astro.url.pathname, campaign, label = 'Share', class: cls } = Astro.props;
+const base = new URL(path, Astro.site).href;
+const tagged = (source: string) => `${base}?utm_source=${source}&utm_medium=share&utm_campaign=${campaign}`;
+const wa = `https://wa.me/?text=${encodeURIComponent(`${text} ${tagged('whatsapp')}`)}`;
+const tg = `https://t.me/share/url?url=${encodeURIComponent(tagged('telegram'))}&text=${encodeURIComponent(text)}`;
+---
+<div class:list={['sharebar', cls]} data-pagefind-ignore data-sharebar data-text={text} data-url={base} data-campaign={campaign}>
+  <span class="sb-label">{label}</span>
+  <a class="sb-btn sb-wa" href={wa} target="_blank" rel="noopener" data-sb="whatsapp" data-track="share" data-target="whatsapp">
+    <Icon name="whatsapp" size={18} /> <span>WhatsApp</span>
+  </a>
+  <a class="sb-btn sb-tg" href={tg} target="_blank" rel="noopener" data-sb="telegram" data-track="share" data-target="telegram">
+    <Icon name="telegram" size={18} /> <span>Telegram</span>
+  </a>
+  <button type="button" class="sb-btn" data-sb="copy" data-track="share" data-target="copy">
+    <span class="sb-copy" data-sb-label><Icon name="link" size={18} /> <span>Copy link</span></span>
+  </button>
+</div>
+
+<script>
+  const tagged = (bar: HTMLElement, source: string) =>
+    `${bar.dataset.url}?utm_source=${source}&utm_medium=share&utm_campaign=${bar.dataset.campaign}`;
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-sb]');
+    const bar = btn?.closest<HTMLElement>('[data-sharebar]');
+    if (!btn || !bar) return;
+    const text = bar.dataset.text ?? '';
+    const kind = btn.dataset.sb;
+    // Rebuild at click time: the text may have changed since the page was built.
+    if (kind === 'whatsapp') (btn as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(`${text} ${tagged(bar, 'whatsapp')}`)}`;
+    if (kind === 'telegram')
+      (btn as HTMLAnchorElement).href = `https://t.me/share/url?url=${encodeURIComponent(tagged(bar, 'telegram'))}&text=${encodeURIComponent(text)}`;
+    if (kind !== 'copy') return;
+    const url = tagged(bar, 'copy');
+    const label = btn.querySelector<HTMLElement>('[data-sb-label]')!;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      prompt('Copy this link', url);
+      return;
+    }
+    const original = label.innerHTML;
+    label.classList.add('is-morphing');
+    setTimeout(() => {
+      label.innerHTML =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> <span>Copied</span>';
+      label.classList.remove('is-morphing');
+      setTimeout(() => {
+        label.classList.add('is-morphing');
+        setTimeout(() => {
+          label.innerHTML = original;
+          label.classList.remove('is-morphing');
+        }, 120);
+      }, 1600);
+    }, 120);
+  });
+</script>
+
+<style>
+  .sharebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sb-label { flex-basis: 100%; font-size: 0.85rem; font-weight: 700; color: var(--ink-3); }
+  .sb-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); font: inherit; font-size: 0.88rem; font-weight: 650; text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--t-press) var(--ease-out), border-color var(--t-hover) ease, background-color var(--t-hover) ease;
+  }
+  .sb-btn:active { transform: scale(var(--press)); }
+  .sb-wa :global(svg) { color: #1f9e55; }
+  .sb-tg :global(svg) { color: #2a9fd6; }
+  @media (hover: hover) and (pointer: fine) {
+    .sb-btn:hover { border-color: var(--ink-3); background: var(--surface-2); }
+  }
+  .sb-copy { display: inline-flex; align-items: center; gap: 6px; transition: opacity 120ms ease, filter 120ms ease; }
+  .sb-copy:global(.is-morphing) { opacity: 0; filter: blur(2px); }
+  @media (prefers-reduced-motion: reduce) { .sb-copy:global(.is-morphing) { filter: none; } }
+</style>
