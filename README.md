@@ -6,8 +6,19 @@ Intelligence Bureau, Group 2 and NCERT Classes 6 to 12**, from Tirumal Sir Gener
 Built from the project proposal and HLD: a static site (Astro) with content in Git, files in
 Cloudflare R2 behind the CDN, Pagefind search in the browser, and a small optional Worker.
 
-> **Status: build-ready with sample content.** The 129 files in `public/files/`, the alerts and the
-> WhatsApp number are placeholders. See "Before launch" below.
+> **Status: build-ready with sample content, not yet deployed.** The 129 files in `public/files/`,
+> the alerts and the WhatsApp number are placeholders. Taking over the project? Start with
+> [HANDOVER.md](HANDOVER.md). What is done and what is left: [PROGRESS.md](PROGRESS.md).
+
+## Documentation
+
+| Document | For | What it covers |
+| --- | --- | --- |
+| [HANDOVER.md](HANDOVER.md) | Owner, next developer | Go-live steps, every setting, daily operations, rollback and restore |
+| [PROGRESS.md](PROGRESS.md) | Everyone | What is built, how it was checked, what is left |
+| [CONTENT_GUIDE.md](CONTENT_GUIDE.md) | TGS content team | Adding files, bulk import, alerts, daily questions, new courses |
+| [CLAUDE.md](CLAUDE.md) | Claude Code and developers | Stack, commands, naming rules, design and motion rules |
+| This README | Developers | Quick start, repository map, deploy and backup setup |
 
 ## Quick start
 
@@ -17,6 +28,7 @@ npm run dev          # http://localhost:4321
 npm run build        # validate + build + search index into dist/
 npm run preview      # serve dist/ (search works here)
 npm test
+npm run check        # after a build: everything CI checks
 ```
 
 Bulk import of existing notes: see CONTENT_GUIDE.md, "Import many files at once".
@@ -32,11 +44,15 @@ Requires Node 22.23.4 or newer (Astro 7.5 refuses older versions). CI uses the l
 | `src/lib/catalog.ts` | Read-only catalogue API for pages |
 | `src/pages/` | Routes: home, courses, subject/class pages, `/notes/<id>/`, library, updates, practice, search, mentor |
 | `src/styles/global.css` | Design system tokens and components |
-| `public/files/` | Sample files for local dev (not deployed) |
+| `public/files/` | Sample files for local dev (deployed only until files come from R2) |
+| `public/art/` | Course line drawings (`<course>.svg`), tinted with the course colour via CSS mask |
+| `public/icons/`, `public/manifest.webmanifest` | App icons for "Add to Home screen" |
+| `public/_headers` | Security headers (CSP, HSTS) and cache rules for Cloudflare Pages |
 | `worker/` | Optional Cloudflare Worker API |
-| `scripts/` | Validator, add-resource CLI, link checker, perf budget, sample generator |
-| `.github/workflows/` | CI, PR previews, deploy (+ daily rebuild), weekly checks |
-| `CONTENT_GUIDE.md` | How the TGS team adds and replaces files |
+| `scripts/` | Validator, add-file CLI, bulk importer (`import-folder.mjs`, logic in `lib/`), link checker, perf budget, sample generator |
+| `tests/` | Node tests: content rules and the bulk importer |
+| `.github/workflows/` | CI, PR previews, deploy (+ daily rebuild), uptime, backup, weekly checks |
+| `.github/dependabot.yml` | Weekly dependency and GitHub Actions updates |
 
 ## Requirements coverage
 
@@ -61,7 +77,7 @@ BreadcrumbList, WebSite search), security headers in `public/_headers`, perf bud
 
 1. Cloudflare: create a Pages project, an R2 bucket with a public custom domain (e.g.
    `files.<domain>`), and (optional) a KV namespace for the Worker.
-2. GitHub repository **variables**: `SITE_URL`, `PAGES_PROJECT`, `R2_BUCKET`,
+2. GitHub repository **variables** (full list with examples in HANDOVER.md): `SITE_URL`, `PAGES_PROJECT`, `R2_BUCKET`,
    `PUBLIC_FILES_BASE_URL`, `PUBLIC_WHATSAPP_NUMBER`, `PUBLIC_CONTACT_EMAIL`, optional
    `PUBLIC_API_BASE_URL`, `PUBLIC_CF_ANALYTICS_TOKEN`.
 3. GitHub **secrets**: `CLOUDFLARE_API_TOKEN` (Pages edit + R2 write), `CLOUDFLARE_ACCOUNT_ID`.

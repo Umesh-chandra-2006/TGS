@@ -15,7 +15,10 @@ at build time from files in `src/content/`. There is no database and no server t
   *sample* placeholder files for local dev only; it is deleted from `dist` before deploy.
 - **Search**: Pagefind, built after `astro build`; fallback index at `/data/resources.json`.
 - **API** (optional): Cloudflare Worker in `worker/` for `/api/qotd`, `/api/hit`, `/api/counts`.
-- **Hosting**: Cloudflare Pages. CI/deploy in `.github/workflows/`.
+- **Hosting**: Cloudflare Pages. CI/deploy in `.github/workflows/`: `ci`, `preview`, `deploy`
+  (+ daily rebuild), `uptime` (every 5 min), `backup` (weekly), `weekly` (audit, dead files).
+  Each skips its Cloudflare steps with a warning until the secrets exist; keep it that way.
+- **Node**: 22.23.4 or newer (Astro 7.5 refuses older).
 
 ## Commands
 
@@ -29,6 +32,7 @@ at build time from files in `src/content/`. There is no database and no server t
 | Everything CI runs | `npm run check` (after `npm run build`) |
 | Add a notes file | `npm run manifest:add -- --file <path> --course <slug> --subject <slug> [--topic <slug>] [--class N] --title "..."` |
 | Bulk import a folder of notes | `npm run import -- --from <folder>` (dry run; add `--write`, `--dev`, `--add-topics`) |
+| Serve a finished build without Node | `python -m http.server 4323 --directory dist` (launch config `tgs-static`) |
 | Regenerate sample files | `npm run sample-files` (needs `pip install reportlab python-pptx`) |
 
 Builds take about 2 minutes on Windows; run long commands in the background.
@@ -72,9 +76,16 @@ Motion follows the `emil-design-eng` skill (`.agents/skills/emil-design-eng/SKIL
   reveals. No animation for keyboard-driven or per-keystroke changes (search, filters, "/").
 - Reduced motion keeps opacity and colour changes and removes movement (`--press: 1`, `--enter-y: 0`).
 
+Course artwork: one line drawing per course in `public/art/<course-slug>.svg` (viewBox 320x200,
+black 3px strokes, no fill, no text). It is applied with the `.course-art` utility as a CSS mask
+(`style="--art: url(/art/<slug>.svg)"`), so it always takes the course accent and works in both
+themes. A new course needs a new drawing; without one the art area is simply empty.
+
 ## How to work here
 
 - Small, reviewable changes, each on its own branch and pull request; CI must pass before merge.
 - Write tests with code (`tests/*.test.mjs`); run `npm run validate` after any content edit.
 - Record in the PR description which task/prompt produced the change.
 - Claude Code has no production credentials; secrets live in GitHub/Cloudflare secret stores.
+- When a piece of work is finished, add it to `PROGRESS.md` (log and status table). Keep
+  `HANDOVER.md` true when settings, workflows or operating steps change.

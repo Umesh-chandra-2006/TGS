@@ -87,6 +87,19 @@ Edit `src/content/courses/<course>.json` and add an entry to `topics` (or `subje
 
 Slugs use lowercase letters, digits and hyphens. Never change a slug that is already live.
 
+## Add a new course
+
+Ask a developer to review this one, because it adds pages to the site.
+
+1. Copy an existing file in `src/content/courses/`, name it `<slug>.json` (the slug is the
+   course's address, e.g. `appsc-group-1` becomes `/courses/appsc-group-1/`), and change:
+   `slug`, `short` (badge text, at most 5 characters), `title`, `fullTitle`, `order` (position
+   in lists), `summary`, `exams`, `accent` (one of indigo, teal, sky, rose, violet, amber, green)
+   and `subjects` with their `topics`.
+2. Add a line drawing for it at `public/art/<slug>.svg` (see CLAUDE.md, "Course artwork").
+   Until there is one, the course card simply has no picture.
+3. Run `npm run validate`, then add files with `npm run import` as usual.
+
 ## Post an exam alert or current affairs entry
 
 Add to the top of `src/content/alerts.json`:
