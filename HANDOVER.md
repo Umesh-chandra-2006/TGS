@@ -24,9 +24,11 @@ previews, IndexNow pings and an installable, offline-capable app.
 | Content team guide | [CONTENT_GUIDE.md](CONTENT_GUIDE.md) |
 | Developer guide | [README.md](README.md), [CLAUDE.md](CLAUDE.md) |
 
-**State today:** every feature in the HLD is built and checked, and CI passes. The site is **not
-live**: no Cloudflare account is connected, and the notes, alerts, WhatsApp number, e-mail
-address and domain are placeholders.
+**State today:** every feature in the HLD, plus the admin panel, SEO and marketing tools, is
+built, checked and on `main`, and CI passes. The site is **not live**: no Cloudflare account,
+Worker database or Search Console is connected, and the notes, alerts, exam dates
+(`exams.json`, marked "Sample:"), WhatsApp number, e-mail address and domain are placeholders.
+Until the Worker is deployed, `/admin/` only offers demo data.
 
 ## 2. How it works, in one minute
 
@@ -46,6 +48,9 @@ Student phone ──► Cloudflare CDN ──► static pages (HTML/CSS, tiny sc
   only in the student's own browser. Analytics are per-day totals in a D1 database: no IP
   address, user agent, cookie or ID is stored, and nothing is counted when the browser sends
   Global Privacy Control or Do Not Track. The privacy page lists exactly what is counted.
+- A small **Cloudflare Worker** with a **D1** database (`worker/`) receives the analytics beacon,
+  serves the admin panel's data behind `ADMIN_TOKEN`, and pulls Search Console data every
+  morning. The site works fully without it; only analytics and the admin panel's live data stop.
 - The site rebuilds itself **every night at 00:05 IST**, so the daily question and dates roll
   over without anyone touching it.
 

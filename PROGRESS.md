@@ -3,7 +3,7 @@
 What is built, how it was checked, and what is left. Setup and operating steps are in
 [HANDOVER.md](HANDOVER.md).
 
-_Last updated: 17 December 2026 (branch `feat/admin-seo-marketing`)._
+_Last updated: 17 December 2026 (`main` at `d1fd570` plus this docs update)._
 
 ## Summary
 
@@ -69,11 +69,13 @@ marketing"):
 | 17 Dec 2026 | `eca0151` | Bulk import of a folder of notes (`npm run import`) with dry-run report |
 | 17 Dec 2026 | `a4a356d` | Course line drawings on cards, heroes and the NCERT band; PNG app icons; footer button fix; uptime and backup workflows |
 | 17 Dec 2026 | `c455e36` | Handover and progress docs; README, CLAUDE.md and content guide brought up to date |
-| 17 Dec 2026 | branch `feat/admin-seo-marketing` | Admin panel, D1 analytics, Search Console sync, SEO audit, IndexNow, link previews, announcements, exam countdowns, share bars, community links, campaign links and QR posters, offline app. Leftover Dependabot branches deleted |
+| 17 Dec 2026 | `d1fd570` | Admin panel, D1 analytics, Search Console sync, SEO audit, IndexNow, link previews, announcements, exam countdowns, share bars, community links, campaign links and QR posters, offline app. Leftover Dependabot branches deleted |
+| 17 Dec 2026 | this commit | Docs brought in line with the merge: state of the project, how it works, progress and checks |
 
 ## How it was checked
 
-Latest run (17 Dec 2026, branch `feat/admin-seo-marketing`), locally:
+Latest run (17 Dec 2026, commit `d1fd570`), locally and in GitHub Actions (CI and Deploy passed;
+Deploy skips its Cloudflare steps until the account is connected):
 
 - Content check: 7 courses, 129 files (all sizes and checksums verified), 8 alerts, 31 questions,
   1 promo, 4 exams.
@@ -113,7 +115,7 @@ sync, IndexNow, the off-site backup copy and the uptime check against a live dom
 | Admin panel as a static page + token-protected API | No server to run; Cloudflare Access recommended as a second lock |
 | Charts hand-written in SVG | No chart library in the bundle; follows the dataviz rules (one axis, table view, validated colours) |
 | SEO errors fail the build | A missing title or canonical never reaches the live site |
-| Committed straight to `main` for the dependency and feature merges | Requested by the owner during setup. From now on: branch and pull request (CLAUDE.md) |
+| Committed straight to `main` for the dependency and feature merges | Requested by the owner during setup. The admin, SEO and marketing work was built on a branch and merged into `main` at the owner's request. From now on: branch and pull request (CLAUDE.md) |
 
 ## What is left
 

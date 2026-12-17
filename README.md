@@ -11,8 +11,10 @@ countdowns, share buttons, campaign links and QR posters, per-course link previe
 installable offline app).
 
 > **Status: build-ready with sample content, not yet deployed.** The 129 files in `public/files/`,
-> the alerts and the WhatsApp number are placeholders. Taking over the project? Start with
-> [HANDOVER.md](HANDOVER.md). What is done and what is left: [PROGRESS.md](PROGRESS.md).
+> the alerts, the exam dates and the WhatsApp number are placeholders. The admin panel, SEO and
+> marketing tools are built; they need the Worker and Search Console connected (HANDOVER.md,
+> steps 11 to 16). Taking over the project? Start with [HANDOVER.md](HANDOVER.md). What is done
+> and what is left: [PROGRESS.md](PROGRESS.md).
 
 ## Documentation
 
