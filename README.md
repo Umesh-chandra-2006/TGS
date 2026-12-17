@@ -19,7 +19,7 @@ npm run preview      # serve dist/ (search works here)
 npm test
 ```
 
-Requires Node 22.12+ (22.19+ recommended).
+Requires Node 22.23.4 or newer (Astro 7.5 refuses older versions). CI uses the latest Node 22.
 
 ## What is where
 
