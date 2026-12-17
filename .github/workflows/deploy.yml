@@ -1,6 +1,10 @@
 # Deploys on merge to main, and rebuilds daily (shortly after midnight IST) so the
 # question-of-the-day archive and dated pages stay current. Atomic: Cloudflare Pages keeps
 # every previous deployment, so a bad release is rolled back by promoting the last good one.
+#
+# Until Cloudflare is set up (secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID and the
+# variable PAGES_PROJECT), the job still builds and checks the site, then skips the deploy
+# with a warning instead of failing. See README "Deploy setup".
 name: Deploy
 
 on:
@@ -30,6 +34,8 @@ jobs:
       PUBLIC_WHATSAPP_NUMBER: ${{ vars.PUBLIC_WHATSAPP_NUMBER }}
       PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
       PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.PAGES_PROJECT != '' }}
+      HAS_R2: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.R2_BUCKET != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,10 +44,20 @@ jobs:
           cache: npm
       - run: npm ci
 
+      - name: Check deploy configuration
+        run: |
+          if [ "$HAS_CF" != "true" ]; then
+            echo "::warning title=Deploy skipped::Cloudflare is not configured yet. Add secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and variable PAGES_PROJECT (README: Deploy setup). The site will still be built and checked."
+          fi
+          case "$PUBLIC_FILES_BASE_URL" in
+            http*) echo "Files served from $PUBLIC_FILES_BASE_URL" ;;
+            *) echo "::notice::PUBLIC_FILES_BASE_URL is not an R2 URL, so the sample files in public/files are deployed with the site." ;;
+          esac
+
       # 1. Push any newly staged files to R2 first, so links work the moment pages go live.
       #    Only the deploy pipeline holds R2 write access (HLD: tamper protection).
       - name: Upload staged files to R2
-        if: hashFiles('uploads/**') != ''
+        if: env.HAS_R2 == 'true' && hashFiles('uploads/**') != ''
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -53,14 +69,17 @@ jobs:
             npx wrangler r2 object put "$R2_BUCKET/$key" --file "$key" --content-type "$ct" --remote
           done
 
-      # 2. Build. Sample files in public/files are for local dev only and are not deployed.
+      # 2. Build. When files are served from R2, the local sample files are not deployed.
       - run: npm run build
-      - run: rm -rf dist/files
+      - name: Drop local sample files (files come from R2)
+        if: startsWith(env.PUBLIC_FILES_BASE_URL, 'http')
+        run: rm -rf dist/files
       - run: npm run check:links
       - run: npm run check:budget
 
       # 3. Atomic deploy to Cloudflare Pages.
       - name: Deploy to Cloudflare Pages
+        if: env.HAS_CF == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

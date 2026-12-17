@@ -1,5 +1,8 @@
 # Preview deployment for every pull request, so reviewers can open the exact pages and
 # files before approving (HLD content flow step 3).
+#
+# Skipped (with a notice, not a failure) when Cloudflare is not configured, and for
+# Dependabot and fork pull requests, which GitHub does not give repository secrets.
 name: Preview
 
 on:
@@ -12,20 +15,30 @@ permissions:
 
 jobs:
   preview:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.PAGES_PROJECT != '' }}
     steps:
+      - name: Check preview configuration
+        if: env.HAS_CF != 'true'
+        run: echo "::notice title=Preview skipped::Cloudflare is not configured yet (README, Deploy setup). CI still builds and checks this pull request."
       - uses: actions/checkout@v4
+        if: env.HAS_CF == 'true'
       - uses: actions/setup-node@v4
+        if: env.HAS_CF == 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: env.HAS_CF == 'true'
       - run: npm run build
+        if: env.HAS_CF == 'true'
         env:
           SITE_URL: ${{ vars.SITE_URL }}
       - name: Deploy preview
+        if: env.HAS_CF == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

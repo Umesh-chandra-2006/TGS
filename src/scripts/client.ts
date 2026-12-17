@@ -18,7 +18,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn
 
 // Aggregate, anonymous counts (F9). Only the resource id and the action are sent:
 // no cookies, no identifiers. Disabled unless PUBLIC_API_BASE_URL is set.
-const api = (import.meta.env.PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
+const api = (import.meta.env.PUBLIC_API_BASE_URL || '').replace(/\/$/, '');
 document.addEventListener('click', (e) => {
   const el = (e.target as Element | null)?.closest<HTMLElement>('[data-track]');
   if (!el || !api) return;

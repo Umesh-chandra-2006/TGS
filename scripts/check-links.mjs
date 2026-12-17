@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const dist = path.resolve('dist');
-const filesBase = (process.env.PUBLIC_FILES_BASE_URL ?? '/files').replace(/\/$/, '');
+const filesBase = (process.env.PUBLIC_FILES_BASE_URL || '/files').replace(/\/$/, '');
 
 async function* walk(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {

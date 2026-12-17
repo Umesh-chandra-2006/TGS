@@ -21,7 +21,7 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const content = path.join(root, 'src', 'content');
 // FILES_DIR=uploads checks files staged for upload; default checks local sample files.
-const filesDir = path.resolve(root, process.env.FILES_DIR ?? path.join('public', 'files'));
+const filesDir = path.resolve(root, process.env.FILES_DIR || path.join('public', 'files'));
 const requireFiles = process.argv.includes('--files');
 
 const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'));

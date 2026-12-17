@@ -67,6 +67,10 @@ BreadcrumbList, WebSite search), security headers in `public/_headers`, perf bud
    `npx wrangler deploy` from `worker/`. Add a Cloudflare rate-limit rule on `/api/hit`.
 6. Uptime: add a monitor on `/` and one sample file URL that alerts the owner within 5 minutes.
 
+Until steps 1 to 3 are done, the Deploy and Preview workflows build and check the site, then
+skip the Cloudflare step with a warning instead of failing. Dependabot pull requests never get
+previews (GitHub withholds secrets from them); CI still checks them.
+
 Rollback: in Cloudflare Pages, promote the previous deployment. R2 bucket versioning should be on.
 
 ## Before launch (open questions from the HLD)
