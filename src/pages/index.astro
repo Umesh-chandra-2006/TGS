@@ -105,6 +105,7 @@ const jsonLd = [
     <section class="section" aria-labelledby="ncert-h">
       <div class="wrap">
         <div class="ncert card accent-green">
+          <span class="course-art ncert-art" aria-hidden="true" style="--art: url(/art/ncert.svg)"></span>
           <div class="ncert-copy">
             <span class="eyebrow">Foundation</span>
             <h2 id="ncert-h">NCERT, class by class</h2>
@@ -213,6 +214,8 @@ const jsonLd = [
     display: grid; gap: 24px; padding: clamp(20px, 4vw, 36px); overflow: hidden;
     background: linear-gradient(135deg, var(--a-soft), var(--surface) 70%);
   }
+  .ncert { position: relative; isolation: isolate; }
+  .ncert-art { position: absolute; z-index: -1; right: -18px; bottom: -22px; width: 300px; height: 190px; opacity: 0.13; }
   .ncert-copy { display: grid; gap: 10px; justify-items: start; }
   .ncert-copy .eyebrow { color: var(--a); }
   .ncert-copy p { color: var(--ink-2); max-width: 46ch; }

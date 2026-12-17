@@ -6,11 +6,14 @@ const { course: c } = Astro.props;
 const files = countFor(c.slug);
 ---
 <a href={`/courses/${c.slug}/`} class:list={['card card-link course', `accent-${c.accent}`]}>
-  <div class="top">
-    <span class="badge" aria-hidden="true">{c.short}</span>
+  <div class="cover art-dots" aria-hidden="true">
+    <span class="course-art art" style={`--art: url(/art/${c.slug}.svg)`}></span>
+    <span class="badge">{c.short}</span>
+  </div>
+  <div class="head">
+    <h3>{c.title}</h3>
     <Icon name="arrow" class="go" />
   </div>
-  <h3>{c.title}</h3>
   <p class="full">{c.fullTitle}</p>
   <p class="sum">{c.summary}</p>
   <div class="chip-row exams">
@@ -26,17 +29,25 @@ const files = countFor(c.slug);
   .course {
     position: relative; padding: 20px; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
   }
-  .course::before {
-    content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--a);
+  .cover {
+    position: relative; height: 120px; margin: -20px -20px 30px;
+    border-bottom: 1px solid color-mix(in oklab, var(--a) 18%, var(--line));
   }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .art {
+    position: absolute; top: 10px; right: 12px; bottom: 6px; width: 68%; opacity: 0.6;
+    transition: transform 240ms var(--ease-out), opacity var(--t-hover) ease;
+  }
   .badge {
-    min-width: 46px; height: 46px; padding: 0 10px; border-radius: 12px; display: grid; place-items: center;
-    background: var(--a-soft); color: var(--a); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em;
+    position: absolute; left: 20px; bottom: -23px;
+    min-width: 46px; height: 46px; padding: 0 10px; border-radius: 13px; display: grid; place-items: center;
+    background: var(--a); color: var(--surface); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em;
+    box-shadow: 0 0 0 4px var(--surface);
   }
-  :global(.go) { color: var(--ink-3); transition: transform 200ms var(--ease-out), color var(--t-hover) ease; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  :global(.go) { flex: none; color: var(--ink-3); transition: transform 200ms var(--ease-out), color var(--t-hover) ease; }
   @media (hover: hover) and (pointer: fine) {
     .course:hover :global(.go) { transform: translateX(3px); color: var(--a); }
+    .course:hover .art { transform: translateY(-3px) scale(1.03); opacity: 0.8; }
   }
   h3 { font-size: 1.2rem; }
   .full { font-size: 0.85rem; font-weight: 600; color: var(--ink-3); }

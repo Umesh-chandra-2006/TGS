@@ -1,0 +1,99 @@
+# Weekly backup (HLD operations): the repository and the R2 file bucket, copied to a second
+# location.
+#
+# Always: a full Git bundle of the repository is kept as a workflow artifact for 90 days
+#   (restore: git clone tgs-repo-<date>.bundle tgs).
+# When configured: every R2 object is downloaded through R2's S3-compatible API and synced to a
+#   second S3-compatible bucket (another R2 account, Backblaze B2, AWS S3, ...), along with
+#   the repository bundle. Files deleted from R2 are kept in the backup (no --delete).
+#
+# Setup (README, "Backups"): secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (read-only R2 token),
+# BACKUP_ACCESS_KEY_ID, BACKUP_SECRET_ACCESS_KEY; variables R2_BUCKET, BACKUP_BUCKET,
+# BACKUP_S3_ENDPOINT (and BACKUP_REGION if the provider needs one).
+name: Backup
+
+on:
+  schedule:
+    - cron: '0 21 * * 6' # Sunday 02:30 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HAS_SOURCE: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.R2_BUCKET != '' }}
+      HAS_TARGET: ${{ secrets.BACKUP_ACCESS_KEY_ID != '' && secrets.BACKUP_SECRET_ACCESS_KEY != '' && vars.BACKUP_BUCKET != '' && vars.BACKUP_S3_ENDPOINT != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Bundle the repository (all branches and tags)
+        id: bundle
+        run: |
+          git fetch --tags --force origin '+refs/heads/*:refs/remotes/origin/*'
+          name="tgs-repo-$(date -u +%Y-%m-%d).bundle"
+          git bundle create "$name" --all
+          git bundle verify "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          ls -lh "$name"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: ${{ steps.bundle.outputs.name }}
+          retention-days: 90
+
+      - name: Download every file from R2
+        if: env.HAS_SOURCE == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          aws s3 sync "s3://$R2_BUCKET" files --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "Downloaded $(find files -type f | wc -l) files, $(du -sh files | cut -f1)"
+
+      - name: Check the downloaded files against the manifest
+        if: env.HAS_SOURCE == 'true'
+        run: |
+          python3 - <<'EOF'
+          import hashlib, json, os, sys
+          bad = []
+          for r in json.load(open("src/content/resources.json")):
+              p = os.path.join("files", r["storageKey"])
+              if not os.path.exists(p):
+                  bad.append(f"missing  {r['storageKey']}")
+              elif "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest() != r["checksum"]:
+                  bad.append(f"checksum {r['storageKey']}")
+          for b in bad: print(f"::warning title=Backup check::{b}")
+          print(f"{len(bad)} problem(s)")
+          EOF
+
+      - name: Copy to the backup bucket
+        if: env.HAS_SOURCE == 'true' && env.HAS_TARGET == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_REGION || 'auto' }}
+          ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+        run: |
+          aws s3 sync files "s3://$BUCKET/files" --endpoint-url "$ENDPOINT" --only-show-errors
+          aws s3 cp "${{ steps.bundle.outputs.name }}" "s3://$BUCKET/repo/" --endpoint-url "$ENDPOINT" --only-show-errors
+          echo "Backup written to $BUCKET"
+
+      - name: Report what is not configured
+        if: env.HAS_SOURCE != 'true' || env.HAS_TARGET != 'true'
+        run: |
+          echo "::warning title=Backup incomplete::Only the repository bundle was saved (as a 90-day artifact). Set the R2 and backup bucket secrets and variables to back up the files too (README: Backups)."

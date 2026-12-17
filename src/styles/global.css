@@ -296,6 +296,19 @@
   .search-box input { flex: 1; min-width: 0; border: 0; background: none; min-height: 44px; font-size: 1rem; outline: none; }
   .search-box input::placeholder { color: var(--ink-3); }
 
+  /* Course artwork: line drawings in public/art/<course>.svg used as a mask, so they take the
+     course accent colour in both themes and are cached once for every page. */
+  .course-art {
+    display: block; pointer-events: none; background: var(--a);
+    -webkit-mask: var(--art) center / contain no-repeat;
+    mask: var(--art) center / contain no-repeat;
+  }
+  .art-dots {
+    background-color: var(--a-soft);
+    background-image: radial-gradient(color-mix(in oklab, var(--a) 22%, transparent) 1.1px, transparent 1.6px);
+    background-size: 14px 14px;
+  }
+
   .empty {
     text-align: center; padding: 40px 20px; color: var(--ink-2); border: 1.5px dashed var(--line-strong);
     border-radius: var(--radius);

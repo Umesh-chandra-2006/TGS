@@ -49,8 +49,10 @@ Requires Node 22.23.4 or newer (Astro 7.5 refuses older versions). CI uses the l
 | F5 | Question of the day | Home card, `/practice/` with archive; `/data/questions.json`, Worker `/api/qotd` |
 | F6 | WhatsApp mentor | Header, course pages, `/mentor/`: prefilled with course name |
 | F7 | Site search | `/search/` (Pagefind), `/` keyboard shortcut |
-| F8 | Team content workflow | `npm run manifest:add`, PR + CI validation + preview deploy |
+| F8 | Team content workflow | `npm run manifest:add`, `npm run import`, PR + CI validation + preview deploy |
 | F9 | Privacy-friendly analytics | Cloudflare Web Analytics (cookie-free) + Worker aggregate counts |
+| Ops | Uptime alerts, backups | `uptime.yml` (every 5 min), `backup.yml` (weekly), `weekly.yml` (dead files, audit) |
+| Content | Bulk import of existing notes | `npm run import -- --from <folder>` (CONTENT_GUIDE.md) |
 
 Non-functional: static HTML for every page, sitemap, robots, JSON-LD (Course, LearningResource,
 BreadcrumbList, WebSite search), security headers in `public/_headers`, perf budget in CI.
@@ -67,13 +69,35 @@ BreadcrumbList, WebSite search), security headers in `public/_headers`, perf bud
    Cloudflare for everyone with access.
 5. Optional Worker: set the KV id and domain in `worker/wrangler.toml`, then
    `npx wrangler deploy` from `worker/`. Add a Cloudflare rate-limit rule on `/api/hit`.
-6. Uptime: add a monitor on `/` and one sample file URL that alerts the owner within 5 minutes.
+6. Uptime: the **Uptime** workflow checks the home page, one real file and the API every
+   5 minutes once `SITE_URL` is set. A failure emails the repository owner (GitHub >
+   Settings > Notifications > Actions). Optional secret `ALERT_WEBHOOK_URL` also posts to a
+   Slack or Discord webhook. GitHub may run schedules a few minutes late, so for a guaranteed
+   5-minute alert add a free Cloudflare Health Check or UptimeRobot monitor on the same URLs.
+7. Backups: see "Backups" below.
 
 Until steps 1 to 3 are done, the Deploy and Preview workflows build and check the site, then
 skip the Cloudflare step with a warning instead of failing. Dependabot pull requests never get
 previews (GitHub withholds secrets from them); CI still checks them.
 
-Rollback: in Cloudflare Pages, promote the previous deployment. R2 bucket versioning should be on.
+Rollback: in Cloudflare Pages, promote the previous deployment.
+
+## Backups
+
+The **Backup** workflow runs every Sunday (and on demand from the Actions tab):
+
+- Always: a full Git bundle of the repository, kept as a workflow artifact for 90 days.
+- Once configured: every file in R2 is downloaded, checked against the manifest checksums, and
+  copied with the bundle to a second S3-compatible bucket (a different R2 account, Backblaze B2
+  or AWS S3). Files deleted from R2 stay in the backup.
+
+Setup: create a read-only R2 API token, then add secrets `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY`, `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` and variables
+`BACKUP_BUCKET`, `BACKUP_S3_ENDPOINT` (plus `BACKUP_REGION` if the provider needs one).
+
+Restore: `git clone tgs-repo-<date>.bundle tgs` for the code and content; for files,
+`aws s3 sync s3://<backup-bucket>/files s3://<r2-bucket> --endpoint-url ...` (or upload the
+folder in the Cloudflare dashboard).
 
 ## Before launch (open questions from the HLD)
 

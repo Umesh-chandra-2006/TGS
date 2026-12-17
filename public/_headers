@@ -16,3 +16,9 @@
 
 /data/*
   Cache-Control: public, max-age=300
+
+/art/*
+  Cache-Control: public, max-age=604800
+
+/icons/*
+  Cache-Control: public, max-age=604800

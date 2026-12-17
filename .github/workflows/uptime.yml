@@ -1,0 +1,70 @@
+# Uptime check (HLD operations): the home page, one sample file and, if configured, the API.
+# A failed run makes GitHub email the owner (Settings > Notifications > Actions: "Send
+# notifications for failed workflows only"). Optionally also posts to ALERT_WEBHOOK_URL
+# (any service that accepts a JSON POST, e.g. a Slack or Discord webhook).
+#
+# GitHub runs schedules on a best-effort basis and can be late by several minutes. For a hard
+# 5-minute alert, also add a free external monitor (Cloudflare Health Checks or UptimeRobot)
+# on the same two URLs. Skipped until SITE_URL is set.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      API_URL: ${{ vars.PUBLIC_API_BASE_URL }}
+      ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+    steps:
+      - name: Check site, sample file and API
+        id: probe
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::notice title=Uptime skipped::Set the SITE_URL repository variable to enable uptime checks."
+            exit 0
+          fi
+          fail=0
+          probe() { # name url method [must-contain]
+            if [ "$3" = HEAD ]; then m=--head; else m=--get; fi
+            code=$(curl -sS -o body.txt -w '%{http_code}' $m --max-time 20 --retry 2 --retry-delay 5 "$2" || true)
+            code=${code:-000}
+            if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
+              echo "::error title=$1 down::$2 returned HTTP $code"; fail=1; return
+            fi
+            if [ -n "$4" ] && ! grep -q "$4" body.txt; then
+              echo "::error title=$1 broken::$2 is up but does not contain \"$4\""; fail=1; return
+            fi
+            echo "OK $code $1 $2"
+          }
+          probe "Home page" "${SITE_URL%/}/" GET "Tirumal Sir"
+          # One real file from the published index (absolute when files come from R2).
+          file=$(curl -sS --max-time 20 "${SITE_URL%/}/data/resources.json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["file"] if d else "")' || true)
+          case "$file" in
+            http*) probe "Sample file" "$file" HEAD ;;
+            /*) probe "Sample file" "${SITE_URL%/}$file" HEAD ;;
+            *) echo "::error title=Index unreadable::${SITE_URL%/}/data/resources.json"; fail=1 ;;
+          esac
+          if [ -n "$API_URL" ]; then probe "API" "${API_URL%/}/api/health" GET; fi
+          echo "failed=$fail" >> "$GITHUB_OUTPUT"
+          exit $fail
+
+      - name: Post alert to webhook
+        if: failure() && env.ALERT_WEBHOOK_URL != ''
+        run: |
+          msg="TGS uptime check failed at $(date -u +%H:%MZ). Details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -sS -X POST -H 'Content-Type: application/json' \
+            --data "$(python3 -c 'import json,sys; print(json.dumps({"text": sys.argv[1], "content": sys.argv[1]}))' "$msg")" \
+            "$ALERT_WEBHOOK_URL"
