@@ -19,6 +19,8 @@ npm run preview      # serve dist/ (search works here)
 npm test
 ```
 
+Bulk import of existing notes: see CONTENT_GUIDE.md, "Import many files at once".
+
 Requires Node 22.23.4 or newer (Astro 7.5 refuses older versions). CI uses the latest Node 22.
 
 ## What is where

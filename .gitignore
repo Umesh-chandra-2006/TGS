@@ -12,3 +12,4 @@ __pycache__/
 
 # Local symlink created by the skills CLI (absolute path); the skill itself is in .agents/skills
 .claude/skills/
+import-report.md

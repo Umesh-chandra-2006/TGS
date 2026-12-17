@@ -14,7 +14,8 @@
     "check:links": "node scripts/check-links.mjs",
     "test": "node --test tests/*.test.mjs",
     "sample-files": "python scripts/make_sample_files.py",
-    "manifest:add": "node scripts/add-resource.mjs"
+    "manifest:add": "node scripts/add-resource.mjs",
+    "import": "node scripts/import-folder.mjs"
   },
   "engines": {
     "node": ">=22.23.4"

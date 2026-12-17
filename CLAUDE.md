@@ -28,6 +28,7 @@ at build time from files in `src/content/`. There is no database and no server t
 | Link check / perf budget (after build) | `npm run check:links` / `npm run check:budget` |
 | Everything CI runs | `npm run check` (after `npm run build`) |
 | Add a notes file | `npm run manifest:add -- --file <path> --course <slug> --subject <slug> [--topic <slug>] [--class N] --title "..."` |
+| Bulk import a folder of notes | `npm run import -- --from <folder>` (dry run; add `--write`, `--dev`, `--add-topics`) |
 | Regenerate sample files | `npm run sample-files` (needs `pip install reportlab python-pptx`) |
 
 Builds take about 2 minutes on Windows; run long commands in the background.
