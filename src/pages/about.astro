@@ -2,7 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { site } from '../config/site';
-import { totals } from '../lib/catalog';
+import { totals, courses } from '../lib/catalog';
+import { creditedPhotos } from '../lib/course-photos';
+
+const credits = creditedPhotos(courses.map((c) => c.slug));
+const courseName = (slug: string) => courses.find((c) => c.slug === slug)?.title ?? slug;
 ---
 <Base title="About TGS" description={`About ${site.fullName}: free exam notes with no sign-up.`} section="about">
   <div class="wrap page-head">
@@ -24,6 +28,21 @@ import { totals } from '../lib/catalog';
     <h2 id="copyright">Copyright and takedown</h2>
     <p>Each file lists its source and licence. Notes are free for personal study; please do not resell them or upload them elsewhere as your own.</p>
     <p>If you believe a file uses your work without permission, write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> with the file link and details of your work. We review every request and remove the file while we check.</p>
+
+    {credits.length > 0 && (
+      <>
+        <h2 id="photo-credits">Photo credits</h2>
+        <p>Course photos come from Wikimedia Commons and are used under their licences. Each one was cropped and resized.</p>
+        <ul>
+          {credits.map((c) => (
+            <li>
+              {courseName(c.slug)}: <a href={c.source} rel="noopener">{c.title.replace(/\.[a-z]+$/i, '')}</a> by {c.author},{' '}
+              <a href={c.licenceUrl} rel="noopener license">{c.licence}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
 
     <h2>Contact</h2>
     <p>Questions about the site: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. Doubts about your preparation: <a href="/mentor/">ask a mentor</a>.</p>

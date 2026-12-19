@@ -38,8 +38,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1020" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f5f0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -58,13 +57,12 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     {site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
     {site.verification.bing && <meta name="msvalidate.01" content={site.verification.bing} />}
     <script is:inline>
-      // Apply the saved or system theme before first paint (localStorage, no cookies).
+      // Light by default; dark only when the student chose it (saved in localStorage, no cookies).
       (function () {
-        try {
-          var t = localStorage.getItem('tgs-theme');
-          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          document.documentElement.dataset.theme = t;
-        } catch (e) {}
+        var t = 'light';
+        try { if (localStorage.getItem('tgs-theme') === 'dark') t = 'dark'; } catch (e) {}
+        document.documentElement.dataset.theme = t;
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0b0d18';
       })();
     </script>
     {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}

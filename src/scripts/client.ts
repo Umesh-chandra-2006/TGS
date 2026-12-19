@@ -9,6 +9,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn
     // cards don't fade at different speeds while the page background flips instantly.
     root.classList.add('theme-switching');
     root.dataset.theme = next;
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0b0d18' : '#f6f5f0');
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
     try {
       localStorage.setItem('tgs-theme', next);

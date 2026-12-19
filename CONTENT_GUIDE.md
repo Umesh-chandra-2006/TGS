@@ -98,6 +98,9 @@ Ask a developer to review this one, because it adds pages to the site.
    and `subjects` with their `topics`.
 2. Add a line drawing for it at `public/art/<slug>.svg` (see CLAUDE.md, "Course artwork").
    Until there is one, the course card simply has no picture.
+   Optional: add a photo at `src/assets/courses/<slug>.jpg` (landscape, 3:2, about 1500x1000)
+   and its credit in `src/assets/courses/credits.json`. It then replaces the drawing on the
+   course card and course page. Use your own photos or ones with a reuse licence only.
 3. Run `npm run validate`, then add files with `npm run import` as usual.
 
 ## Post an exam alert or current affairs entry

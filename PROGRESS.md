@@ -71,6 +71,7 @@ marketing"):
 | 17 Dec 2026 | `c455e36` | Handover and progress docs; README, CLAUDE.md and content guide brought up to date |
 | 17 Dec 2026 | `d1fd570` | Admin panel, D1 analytics, Search Console sync, SEO audit, IndexNow, link previews, announcements, exam countdowns, share bars, community links, campaign links and QR posters, offline app. Leftover Dependabot branches deleted |
 | 17 Dec 2026 | this commit | Docs brought in line with the merge: state of the project, how it works, progress and checks |
+| 19 Dec 2026 | branch `design/light-default-photos` | Light theme by default (dark only by choice); new "night desk" dark palette (all text 5.7:1 or better); course photos from Wikimedia Commons on course cards, course heroes and the NCERT band, credited on the About page; larger home headline; SEO audit now accepts a bare `alt` attribute (new test). Build, 38 tests, SEO audit (0 errors), link check and page budget (home 111.1 KB) pass |
 
 ## How it was checked
 

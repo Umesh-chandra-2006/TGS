@@ -30,6 +30,13 @@ test('missing basics are errors; style problems are warnings', () => {
   assert.deepEqual(long.map((i) => i.code), ['title-long']);
 });
 
+test('an empty alt counts as alt text, also when written as a bare attribute', () => {
+  for (const img of ['<img src="/a.webp" alt="">', '<img src="/a.webp" alt sizes="100vw">', '<img alt src="/a.webp">', "<img src='/a.webp' alt='Map'>"])
+    assert.equal(inspect(page({ extra: img })).imgsWithoutAlt, 0, img);
+  for (const img of ['<img src="/a.webp">', '<img src="/a.webp" data-alt="x" alternate>'])
+    assert.equal(inspect(page({ extra: img })).imgsWithoutAlt, 1, img);
+});
+
 test('noindex pages only need a title', () => {
   const f = inspect(page({ desc: '', canonical: '', h1: '', robots: '<meta name="robots" content="noindex">' }));
   assert.equal(f.noindex, true);

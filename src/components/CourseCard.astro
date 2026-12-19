@@ -1,14 +1,21 @@
 ---
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { countFor, type Course } from '../lib/catalog';
+import { coursePhoto } from '../lib/course-photos';
 interface Props { course: Course }
 const { course: c } = Astro.props;
 const files = countFor(c.slug);
+const photo = coursePhoto(c.slug);
 ---
 <a href={`/courses/${c.slug}/`} class:list={['card card-link course', `accent-${c.accent}`]} data-imp={`course:${c.slug}`}>
-  <div class="cover art-dots" aria-hidden="true">
-    <span class="course-art art" style={`--art: url(/art/${c.slug}.svg)`}></span>
-    <span class="badge">{c.short}</span>
+  <div class:list={['cover', photo ? 'has-photo' : 'art-dots']}>
+    {photo ? (
+      <Image src={photo} alt="" widths={[400, 640, 800]} sizes="(min-width: 1180px) 380px, (min-width: 640px) 46vw, 92vw" class="photo" loading="lazy" decoding="async" />
+    ) : (
+      <span class="course-art art" aria-hidden="true" style={`--art: url(/art/${c.slug}.svg)`}></span>
+    )}
+    <span class="badge" aria-hidden="true">{c.short}</span>
   </div>
   <div class="head">
     <h3>{c.title}</h3>
@@ -33,21 +40,36 @@ const files = countFor(c.slug);
     position: relative; height: 120px; margin: -20px -20px 30px;
     border-bottom: 1px solid color-mix(in oklab, var(--a) 18%, var(--line));
   }
+  .cover.has-photo { height: 168px; background: var(--a-soft); border-bottom: 0; }
+  .photo {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: transform 280ms var(--ease-out);
+  }
+  /* A soft course-coloured wash at the bottom ties the photo to the card and seats the badge. */
+  .cover.has-photo::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--a) 38%, transparent));
+  }
   .art {
     position: absolute; top: 10px; right: 12px; bottom: 6px; width: 68%; opacity: 0.6;
     transition: transform 240ms var(--ease-out), opacity var(--t-hover) ease;
   }
   .badge {
-    position: absolute; left: 20px; bottom: -23px;
+    position: absolute; z-index: 1; left: 20px; bottom: -23px;
     min-width: 46px; height: 46px; padding: 0 10px; border-radius: 13px; display: grid; place-items: center;
     background: var(--a); color: var(--surface); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em;
     box-shadow: 0 0 0 4px var(--surface);
   }
+  /* Clips the photo so it can zoom on hover without spilling out. */
+  .has-photo { overflow: hidden; }
+  .has-photo .badge { bottom: 14px; box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.45), 0 0 0 3px rgb(255 255 255 / 0.9); }
+  .cover.has-photo { margin-bottom: 14px; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   :global(.go) { flex: none; color: var(--ink-3); transition: transform 200ms var(--ease-out), color var(--t-hover) ease; }
   @media (hover: hover) and (pointer: fine) {
     .course:hover :global(.go) { transform: translateX(3px); color: var(--a); }
     .course:hover .art { transform: translateY(-3px) scale(1.03); opacity: 0.8; }
+    .course:hover .photo { transform: scale(1.04); }
   }
   h3 { font-size: 1.2rem; }
   .full { font-size: 0.85rem; font-weight: 600; color: var(--ink-3); }
