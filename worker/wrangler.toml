@@ -21,6 +21,14 @@ binding = "DB"
 database_name = "tgs-analytics"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
+# Abuse protection for /api/collect: at most 300 beacons a minute per network address. The
+# limiter sees only a hash of the address, in memory, for that minute; nothing is stored.
+# namespace_id is any number unique within the Cloudflare account.
+[[ratelimits]]
+name = "COLLECT_LIMITER"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }
+
 # Daily at 08:00 IST: Search Console sync and data retention.
 [triggers]
 crons = ["30 2 * * *"]

@@ -103,8 +103,10 @@ Work through these in order. Each step says how to check it worked.
     real domain; `npx wrangler d1 execute tgs-analytics --remote --file=schema.sql`;
     `npx wrangler secret put ADMIN_TOKEN` (a long random string: 24+ characters, e.g. from a
     password manager); `npx wrangler deploy`. Set the variable `PUBLIC_API_BASE_URL` to the site
-    address (e.g. `https://tgs.in`) and redeploy the site. Add a rate-limit rule (Security > WAF >
-    Rate limiting) on `/api/collect`, e.g. 60 requests per minute per IP.
+    address (e.g. `https://tgs.in`) and redeploy the site. Abuse protection is built in: the
+    Worker refuses beacons from other websites and allows 300 a minute per network address
+    (`[[ratelimits]]` in `wrangler.toml`; it sees only a hash of the address and stores nothing).
+    A WAF rate-limit rule is no longer needed.
     _Check:_ `https://<domain>/api/health` returns OK; open `https://<domain>/admin/`, enter the
     token, and the status line says "Live data".
 12. **Protect /admin/ with Cloudflare Access (recommended).** Zero Trust > Access > Applications

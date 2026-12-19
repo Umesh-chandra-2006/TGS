@@ -14,7 +14,7 @@ _Last updated: 17 December 2026 (`main` at `d1fd570` plus this docs update)._
 | Content workflow (single file and bulk import) | ✅ Done |
 | CI, previews, deploy, uptime, backups, dependency updates | ✅ Built; Cloudflare steps wait for accounts |
 | Beyond the HLD: admin panel, SEO and marketing | ✅ Built and tested locally (Worker on Wrangler's local D1); needs Cloudflare and Search Console to go live |
-| Real content (notes, alerts, questions after 31 Dec 2026) | ⏳ Waiting for TGS |
+| Real content (notes, alerts, questions after 31 Mar 2027) | ⏳ Waiting for TGS |
 | Go-live (domain, Cloudflare, secrets) | ⏳ Waiting for the owner (HANDOVER.md, section 4) |
 
 ## Requirements
@@ -25,7 +25,7 @@ _Last updated: 17 December 2026 (`main` at `d1fd570` plus this docs update)._
 | F2 | NCERT Classes 6 to 12 as a course group | ✅ | Class pages and subject pages grouped by band (6–8, 9–10, 11–12) |
 | F3 | Library with course, subject and type filters | ✅ | Also language and sort; filters kept in the link |
 | F4 | Exam alerts and current affairs, newest first | ✅ | Grouped by month, RSS feed. 8 sample entries |
-| F5 | Question of the day | ✅ | Answer, explanation, streak, archive. 31 real questions to 31 Dec 2026 |
+| F5 | Question of the day | ✅ | Answer, explanation, streak, archive. 121 questions, 1 Dec 2026 to 31 Mar 2027 |
 | F6 | WhatsApp mentor with course name prefilled | ✅ | Number is a placeholder until `PUBLIC_WHATSAPP_NUMBER` is set |
 | F7 | Search over titles, subjects and tags | ✅ | Pagefind in the browser; `/` shortcut |
 | F8 | Team content workflow with review | ✅ | `manifest:add`, bulk `import`, validation, PR previews |
@@ -72,10 +72,24 @@ marketing"):
 | 17 Dec 2026 | `d1fd570` | Admin panel, D1 analytics, Search Console sync, SEO audit, IndexNow, link previews, announcements, exam countdowns, share bars, community links, campaign links and QR posters, offline app. Leftover Dependabot branches deleted |
 | 17 Dec 2026 | this commit | Docs brought in line with the merge: state of the project, how it works, progress and checks |
 | 19 Dec 2026 | branch `design/light-default-photos` | Light theme by default (dark only by choice); new "night desk" dark palette (all text 5.7:1 or better); course photos from Wikimedia Commons on course cards, course heroes and the NCERT band, credited on the About page; larger home headline; SEO audit now accepts a bare `alt` attribute (new test). Build, 38 tests, SEO audit (0 errors), link check and page budget (home 111.1 KB) pass |
+| 19 Dec 2026 | `main` | Daily questions for 1 Jan to 31 Mar 2027 (90, all courses, answers balanced across A to D, arithmetic checked by script). `/api/collect` refuses other websites' beacons and is rate limited (300 a minute per hashed address, nothing stored; privacy page updated). Tests for the Worker router: health, collect, counts, admin token, question of the day. Worker checked in the real runtime (Wrangler, local D1). Design branch merged into `main` |
 
 ## How it was checked
 
-Latest run (17 Dec 2026, commit `d1fd570`), locally and in GitHub Actions (CI and Deploy passed;
+Latest run (19 Dec 2026, Node 22.24.0, before merging the design, questions and rate-limit work):
+
+- `npm run build` and `npm run check` pass: content check (129 files, 8 alerts, 121 questions,
+  1 promo, 4 exams); tests 45 of 45 (adds the Worker router: health, CORS, collect, origin check,
+  rate limit, counts, admin token, question of the day); 189 pages, Pagefind 170; SEO audit
+  96/100, 0 errors, 11 warnings (long titles); 10,233 internal links, none broken; home page
+  111.1 KB raw, 26.5 KB gzip.
+- Worker in the real runtime (Wrangler 4, local D1): `wrangler deploy --dry-run` accepts the
+  config and the rate-limit binding; page views, events and searches stored as day totals only;
+  phone-number search dropped; other-website beacon refused (403); bot beacon not stored; admin
+  API 401 without the token and 200 with it; with the limit set to 5, the 6th beacon got 429.
+- Screenshots of home, course pages and phones, light and dark.
+
+Previous run (17 Dec 2026, commit `d1fd570`), locally and in GitHub Actions (CI and Deploy passed;
 Deploy skips its Cloudflare steps until the account is connected):
 
 - Content check: 7 courses, 129 files (all sizes and checksums verified), 8 alerts, 31 questions,
@@ -125,7 +139,7 @@ In order of priority:
 1. **Go live** (owner): domain, Cloudflare Pages and R2, GitHub secrets and variables,
    branch protection. HANDOVER.md, section 4.
 2. **Real content** (TGS team): import the notes course by course, replace sample alerts,
-   schedule daily questions from 1 January 2027, confirm source and licence per file.
+   schedule daily questions from 1 April 2027, confirm source and licence per file.
 3. **Switch on analytics, the admin panel and Search Console** (owner): HANDOVER.md go-live
    steps 11 to 16 (D1, `ADMIN_TOKEN`, Cloudflare Access, service account, IndexNow key,
    community links).

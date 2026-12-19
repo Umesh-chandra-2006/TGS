@@ -463,5 +463,1355 @@
     ],
     "answer": 2,
     "explanation": "Since all roses are flowers, some flowers are certainly roses; nothing definite follows about colour."
+  },
+  {
+    "id": "q-2027-01-01",
+    "date": "2027-01-01",
+    "course": "ssc",
+    "subject": "General Awareness",
+    "stem": "Who was the first President of India?",
+    "options": [
+      "Jawaharlal Nehru",
+      "Zakir Husain",
+      "S. Radhakrishnan",
+      "Rajendra Prasad"
+    ],
+    "answer": 3,
+    "explanation": "Dr Rajendra Prasad was the first President of India, from 1950 to 1962."
+  },
+  {
+    "id": "q-2027-01-02",
+    "date": "2027-01-02",
+    "course": "rrb",
+    "subject": "General Science",
+    "stem": "What is the SI unit of force?",
+    "options": [
+      "Joule",
+      "Watt",
+      "Pascal",
+      "Newton"
+    ],
+    "answer": 3,
+    "explanation": "One newton is the force that gives a 1 kg mass an acceleration of 1 m/s²."
+  },
+  {
+    "id": "q-2027-01-03",
+    "date": "2027-01-03",
+    "course": "si",
+    "subject": "Indian Polity",
+    "stem": "The President of India is elected by",
+    "options": [
+      "The people directly",
+      "The Lok Sabha only",
+      "The Rajya Sabha only",
+      "An electoral college of elected MPs and MLAs"
+    ],
+    "answer": 3,
+    "explanation": "Under Article 54, the elected members of both Houses of Parliament and of the state legislative assemblies (including Delhi and Puducherry) elect the President."
+  },
+  {
+    "id": "q-2027-01-04",
+    "date": "2027-01-04",
+    "course": "pc",
+    "subject": "Arithmetic",
+    "stem": "What is 25% of 480?",
+    "options": [
+      "100",
+      "120",
+      "140",
+      "160"
+    ],
+    "answer": 1,
+    "explanation": "25% is one quarter, and 480 ÷ 4 = 120."
+  },
+  {
+    "id": "q-2027-01-05",
+    "date": "2027-01-05",
+    "course": "ncert",
+    "subject": "Science",
+    "stem": "Which organ filters waste from the blood and makes urine?",
+    "options": [
+      "Kidney",
+      "Heart",
+      "Liver",
+      "Lungs"
+    ],
+    "answer": 0,
+    "explanation": "The kidneys filter the blood through tiny units called nephrons and form urine."
+  },
+  {
+    "id": "q-2027-01-06",
+    "date": "2027-01-06",
+    "course": "group-2",
+    "subject": "Economy",
+    "stem": "NITI Aayog replaced which body in 2015?",
+    "options": [
+      "Finance Commission",
+      "Election Commission",
+      "National Development Council",
+      "Planning Commission"
+    ],
+    "answer": 3,
+    "explanation": "NITI Aayog was set up on 1 January 2015 in place of the Planning Commission."
+  },
+  {
+    "id": "q-2027-01-07",
+    "date": "2027-01-07",
+    "course": "ib",
+    "subject": "General Studies",
+    "stem": "Which is the largest state of India by area?",
+    "options": [
+      "Rajasthan",
+      "Maharashtra",
+      "Uttar Pradesh",
+      "Madhya Pradesh"
+    ],
+    "answer": 0,
+    "explanation": "Rajasthan, at about 3.42 lakh square kilometres, is the largest state by area."
+  },
+  {
+    "id": "q-2027-01-08",
+    "date": "2027-01-08",
+    "course": "ssc",
+    "subject": "Quantitative Aptitude",
+    "stem": "A sum of money doubles in 5 years at simple interest. What is the rate of interest per year?",
+    "options": [
+      "10%",
+      "15%",
+      "20%",
+      "25%"
+    ],
+    "answer": 2,
+    "explanation": "Doubling means the interest equals the principal in 5 years, so the rate is 100 ÷ 5 = 20% a year."
+  },
+  {
+    "id": "q-2027-01-09",
+    "date": "2027-01-09",
+    "course": "rrb",
+    "subject": "Mathematics",
+    "stem": "What is the square root of 1764?",
+    "options": [
+      "38",
+      "42",
+      "44",
+      "48"
+    ],
+    "answer": 1,
+    "explanation": "42 × 42 = 1764."
+  },
+  {
+    "id": "q-2027-01-10",
+    "date": "2027-01-10",
+    "course": "si",
+    "subject": "History",
+    "stem": "Who gave the slogan 'Do or Die'?",
+    "options": [
+      "Bal Gangadhar Tilak",
+      "Subhas Chandra Bose",
+      "Bhagat Singh",
+      "Mahatma Gandhi"
+    ],
+    "answer": 3,
+    "explanation": "Mahatma Gandhi gave the call 'Do or Die' at the start of the Quit India Movement in August 1942."
+  },
+  {
+    "id": "q-2027-01-11",
+    "date": "2027-01-11",
+    "course": "pc",
+    "subject": "Reasoning",
+    "stem": "Which number comes next: 5, 10, 20, 40, ?",
+    "options": [
+      "60",
+      "70",
+      "80",
+      "100"
+    ],
+    "answer": 2,
+    "explanation": "Each number is double the one before it, so 40 × 2 = 80."
+  },
+  {
+    "id": "q-2027-01-12",
+    "date": "2027-01-12",
+    "course": "ncert",
+    "subject": "Mathematics",
+    "stem": "Which fraction is commonly used as an approximate value of π (pi)?",
+    "options": [
+      "22/7",
+      "7/22",
+      "3/14",
+      "21/8"
+    ],
+    "answer": 0,
+    "explanation": "22/7 ≈ 3.1429, close to π ≈ 3.1416."
+  },
+  {
+    "id": "q-2027-01-13",
+    "date": "2027-01-13",
+    "course": "group-2",
+    "subject": "Polity",
+    "stem": "How many Fundamental Duties does the Constitution list today?",
+    "options": [
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "answer": 2,
+    "explanation": "The 42nd Amendment (1976) added ten duties; the 86th Amendment (2002) added the eleventh, on education for children aged 6 to 14."
+  },
+  {
+    "id": "q-2027-01-14",
+    "date": "2027-01-14",
+    "course": "ib",
+    "subject": "Reasoning",
+    "stem": "If MANGO is written as NBOHP, how is APPLE written in that code?",
+    "options": [
+      "BQQNF",
+      "BQPMF",
+      "ZOOKD",
+      "BQQMF"
+    ],
+    "answer": 3,
+    "explanation": "Each letter moves one place forward: A→B, P→Q, P→Q, L→M, E→F."
+  },
+  {
+    "id": "q-2027-01-15",
+    "date": "2027-01-15",
+    "course": "ssc",
+    "subject": "English",
+    "stem": "Choose the antonym of 'Ancient'.",
+    "options": [
+      "Modern",
+      "Old",
+      "Antique",
+      "Historic"
+    ],
+    "answer": 0,
+    "explanation": "'Ancient' means very old; its opposite is 'modern'."
+  },
+  {
+    "id": "q-2027-01-16",
+    "date": "2027-01-16",
+    "course": "rrb",
+    "subject": "General Science",
+    "stem": "Which blood group is known as the universal donor?",
+    "options": [
+      "A positive",
+      "B positive",
+      "AB positive",
+      "O negative"
+    ],
+    "answer": 3,
+    "explanation": "O negative red cells carry no A, B or RhD antigens, so they can be given to patients of any blood group in an emergency."
+  },
+  {
+    "id": "q-2027-01-17",
+    "date": "2027-01-17",
+    "course": "si",
+    "subject": "Geography",
+    "stem": "Which is the longest river in India?",
+    "options": [
+      "Ganga",
+      "Godavari",
+      "Yamuna",
+      "Brahmaputra"
+    ],
+    "answer": 0,
+    "explanation": "The Ganga, about 2,525 km long, is the longest river flowing within India."
+  },
+  {
+    "id": "q-2027-01-18",
+    "date": "2027-01-18",
+    "course": "pc",
+    "subject": "General Studies",
+    "stem": "Which is the national aquatic animal of India?",
+    "options": [
+      "Blue whale",
+      "Mugger crocodile",
+      "Olive ridley turtle",
+      "Gangetic river dolphin"
+    ],
+    "answer": 3,
+    "explanation": "The Gangetic river dolphin was declared the national aquatic animal in 2009."
+  },
+  {
+    "id": "q-2027-01-19",
+    "date": "2027-01-19",
+    "course": "ncert",
+    "subject": "Social Science",
+    "stem": "Who was the first Mughal emperor in India?",
+    "options": [
+      "Babur",
+      "Humayun",
+      "Akbar",
+      "Aurangzeb"
+    ],
+    "answer": 0,
+    "explanation": "Babur founded the Mughal Empire after winning the First Battle of Panipat in 1526."
+  },
+  {
+    "id": "q-2027-01-20",
+    "date": "2027-01-20",
+    "course": "group-2",
+    "subject": "History",
+    "stem": "In which year was the state of Telangana formed?",
+    "options": [
+      "2012",
+      "2013",
+      "2014",
+      "2015"
+    ],
+    "answer": 2,
+    "explanation": "Telangana became India's 29th state on 2 June 2014."
+  },
+  {
+    "id": "q-2027-01-21",
+    "date": "2027-01-21",
+    "course": "ib",
+    "subject": "English",
+    "stem": "Choose the word that means 'one who knows everything'.",
+    "options": [
+      "Omniscient",
+      "Omnipotent",
+      "Omnipresent",
+      "Optimist"
+    ],
+    "answer": 0,
+    "explanation": "Omniscient means all-knowing; omnipotent means all-powerful and omnipresent means present everywhere."
+  },
+  {
+    "id": "q-2027-01-22",
+    "date": "2027-01-22",
+    "course": "ssc",
+    "subject": "Reasoning",
+    "stem": "Find the odd one out.",
+    "options": [
+      "Square",
+      "Rectangle",
+      "Triangle",
+      "Cube"
+    ],
+    "answer": 3,
+    "explanation": "A cube is a three-dimensional solid; the others are flat (two-dimensional) shapes."
+  },
+  {
+    "id": "q-2027-01-23",
+    "date": "2027-01-23",
+    "course": "rrb",
+    "subject": "Reasoning",
+    "stem": "A is the brother of B, and B is the sister of C. How is A related to C?",
+    "options": [
+      "Father",
+      "Sister",
+      "Cousin",
+      "Brother"
+    ],
+    "answer": 3,
+    "explanation": "A, B and C are siblings, and A is male, so A is C's brother."
+  },
+  {
+    "id": "q-2027-01-24",
+    "date": "2027-01-24",
+    "course": "si",
+    "subject": "Arithmetic",
+    "stem": "A shopkeeper buys an article for ₹400 and sells it for ₹500. What is the profit percentage?",
+    "options": [
+      "20%",
+      "25%",
+      "30%",
+      "100%"
+    ],
+    "answer": 1,
+    "explanation": "Profit = ₹100 on a cost of ₹400, so profit % = 100 ÷ 400 × 100 = 25%."
+  },
+  {
+    "id": "q-2027-01-25",
+    "date": "2027-01-25",
+    "course": "pc",
+    "subject": "Reasoning",
+    "stem": "Which letter comes next: A, C, E, G, ?",
+    "options": [
+      "I",
+      "H",
+      "J",
+      "K"
+    ],
+    "answer": 0,
+    "explanation": "The series skips one letter each time: A (B) C (D) E (F) G (H) I."
+  },
+  {
+    "id": "q-2027-01-26",
+    "date": "2027-01-26",
+    "course": "ncert",
+    "subject": "Science",
+    "stem": "What is the boiling point of pure water at sea level?",
+    "options": [
+      "90 °C",
+      "100 °C",
+      "110 °C",
+      "120 °C"
+    ],
+    "answer": 1,
+    "explanation": "At normal atmospheric pressure (sea level), pure water boils at 100 °C."
+  },
+  {
+    "id": "q-2027-01-27",
+    "date": "2027-01-27",
+    "course": "group-2",
+    "subject": "Economy",
+    "stem": "The Union Budget (Annual Financial Statement) is presented under which article of the Constitution?",
+    "options": [
+      "Article 110",
+      "Article 280",
+      "Article 265",
+      "Article 112"
+    ],
+    "answer": 3,
+    "explanation": "Article 112 requires the government to lay the Annual Financial Statement before Parliament every year."
+  },
+  {
+    "id": "q-2027-01-28",
+    "date": "2027-01-28",
+    "course": "ib",
+    "subject": "General Studies",
+    "stem": "Where is the headquarters of the Reserve Bank of India?",
+    "options": [
+      "Mumbai",
+      "Kolkata",
+      "New Delhi",
+      "Chennai"
+    ],
+    "answer": 0,
+    "explanation": "The RBI has been headquartered in Mumbai since 1937."
+  },
+  {
+    "id": "q-2027-01-29",
+    "date": "2027-01-29",
+    "course": "ssc",
+    "subject": "Quantitative Aptitude",
+    "stem": "What is the LCM of 12, 15 and 20?",
+    "options": [
+      "30",
+      "60",
+      "120",
+      "180"
+    ],
+    "answer": 1,
+    "explanation": "12 = 2²×3, 15 = 3×5, 20 = 2²×5, so the LCM = 2²×3×5 = 60."
+  },
+  {
+    "id": "q-2027-01-30",
+    "date": "2027-01-30",
+    "course": "rrb",
+    "subject": "General Awareness",
+    "stem": "India's first passenger train ran in 1853 between which two places?",
+    "options": [
+      "Howrah and Hooghly",
+      "Delhi and Agra",
+      "Madras and Arcot",
+      "Bori Bunder (Bombay) and Thane"
+    ],
+    "answer": 3,
+    "explanation": "The first passenger train ran from Bori Bunder in Bombay to Thane on 16 April 1853."
+  },
+  {
+    "id": "q-2027-01-31",
+    "date": "2027-01-31",
+    "course": "si",
+    "subject": "Indian Polity",
+    "stem": "What is the minimum age to become a member of the Lok Sabha?",
+    "options": [
+      "18 years",
+      "21 years",
+      "25 years",
+      "30 years"
+    ],
+    "answer": 2,
+    "explanation": "Article 84 sets the minimum age for the Lok Sabha at 25 years (30 for the Rajya Sabha)."
+  },
+  {
+    "id": "q-2027-02-01",
+    "date": "2027-02-01",
+    "course": "pc",
+    "subject": "Arithmetic",
+    "stem": "If 8 pens cost ₹96, how much do 5 pens cost?",
+    "options": [
+      "₹50",
+      "₹55",
+      "₹60",
+      "₹65"
+    ],
+    "answer": 2,
+    "explanation": "One pen costs 96 ÷ 8 = ₹12, so 5 pens cost 12 × 5 = ₹60."
+  },
+  {
+    "id": "q-2027-02-02",
+    "date": "2027-02-02",
+    "course": "ncert",
+    "subject": "Geography",
+    "stem": "Which is the largest ocean on Earth?",
+    "options": [
+      "Pacific Ocean",
+      "Indian Ocean",
+      "Arctic Ocean",
+      "Atlantic Ocean"
+    ],
+    "answer": 0,
+    "explanation": "The Pacific is the largest and deepest ocean, covering about a third of Earth's surface."
+  },
+  {
+    "id": "q-2027-02-03",
+    "date": "2027-02-03",
+    "course": "group-2",
+    "subject": "Polity",
+    "stem": "Panchayati Raj institutions got constitutional status through which amendment?",
+    "options": [
+      "42nd",
+      "44th",
+      "73rd",
+      "74th"
+    ],
+    "answer": 2,
+    "explanation": "The 73rd Amendment Act, 1992 added Part IX on panchayats; the 74th did the same for municipalities."
+  },
+  {
+    "id": "q-2027-02-04",
+    "date": "2027-02-04",
+    "course": "ib",
+    "subject": "Reasoning",
+    "stem": "Which number comes next: 1, 4, 9, 16, 25, ?",
+    "options": [
+      "30",
+      "34",
+      "36",
+      "49"
+    ],
+    "answer": 2,
+    "explanation": "These are the squares 1², 2², 3², 4², 5², so the next is 6² = 36."
+  },
+  {
+    "id": "q-2027-02-05",
+    "date": "2027-02-05",
+    "course": "ssc",
+    "subject": "General Awareness",
+    "stem": "In which year was the Battle of Plassey fought?",
+    "options": [
+      "1757",
+      "1761",
+      "1764",
+      "1857"
+    ],
+    "answer": 0,
+    "explanation": "Robert Clive's forces defeated Siraj-ud-Daulah at Plassey in 1757."
+  },
+  {
+    "id": "q-2027-02-06",
+    "date": "2027-02-06",
+    "course": "rrb",
+    "subject": "General Science",
+    "stem": "What is the chemical symbol of gold?",
+    "options": [
+      "Go",
+      "Gd",
+      "Ag",
+      "Au"
+    ],
+    "answer": 3,
+    "explanation": "Au comes from the Latin 'aurum'. Ag is silver and Gd is gadolinium."
+  },
+  {
+    "id": "q-2027-02-07",
+    "date": "2027-02-07",
+    "course": "si",
+    "subject": "History",
+    "stem": "Who proclaimed the Provisional Government of Free India (Azad Hind) in 1943?",
+    "options": [
+      "Rash Behari Bose",
+      "Bhagat Singh",
+      "Mohan Singh",
+      "Subhas Chandra Bose"
+    ],
+    "answer": 3,
+    "explanation": "Subhas Chandra Bose proclaimed the Azad Hind government in Singapore on 21 October 1943."
+  },
+  {
+    "id": "q-2027-02-08",
+    "date": "2027-02-08",
+    "course": "pc",
+    "subject": "General Studies",
+    "stem": "Which planet is known as the Red Planet?",
+    "options": [
+      "Mars",
+      "Venus",
+      "Jupiter",
+      "Mercury"
+    ],
+    "answer": 0,
+    "explanation": "Iron oxide (rust) in its soil gives Mars its reddish colour."
+  },
+  {
+    "id": "q-2027-02-09",
+    "date": "2027-02-09",
+    "course": "ncert",
+    "subject": "Mathematics",
+    "stem": "What is the area of a rectangle 12 cm long and 5 cm wide?",
+    "options": [
+      "17 cm²",
+      "34 cm²",
+      "60 cm²",
+      "120 cm²"
+    ],
+    "answer": 2,
+    "explanation": "Area = length × breadth = 12 × 5 = 60 cm². (34 cm is the perimeter.)"
+  },
+  {
+    "id": "q-2027-02-10",
+    "date": "2027-02-10",
+    "course": "group-2",
+    "subject": "History",
+    "stem": "Which city was the capital of the Kakatiya dynasty?",
+    "options": [
+      "Warangal (Orugallu)",
+      "Hampi",
+      "Golconda",
+      "Amaravati"
+    ],
+    "answer": 0,
+    "explanation": "The Kakatiyas ruled from Orugallu, today's Warangal."
+  },
+  {
+    "id": "q-2027-02-11",
+    "date": "2027-02-11",
+    "course": "ib",
+    "subject": "English",
+    "stem": "Choose the correct passive voice of: 'She writes a letter.'",
+    "options": [
+      "A letter is being written by her.",
+      "A letter was written by her.",
+      "A letter has been written by her.",
+      "A letter is written by her."
+    ],
+    "answer": 3,
+    "explanation": "Simple present active ('writes') becomes simple present passive ('is written')."
+  },
+  {
+    "id": "q-2027-02-12",
+    "date": "2027-02-12",
+    "course": "ssc",
+    "subject": "English",
+    "stem": "Choose the correctly spelt word.",
+    "options": [
+      "Accomodate",
+      "Acommodate",
+      "Acomodate",
+      "Accommodate"
+    ],
+    "answer": 3,
+    "explanation": "'Accommodate' has a double c and a double m."
+  },
+  {
+    "id": "q-2027-02-13",
+    "date": "2027-02-13",
+    "course": "rrb",
+    "subject": "Mathematics",
+    "stem": "A man walks at 5 km/h. How far does he walk in 2 hours 30 minutes?",
+    "options": [
+      "10 km",
+      "11.5 km",
+      "12.5 km",
+      "15 km"
+    ],
+    "answer": 2,
+    "explanation": "Distance = speed × time = 5 × 2.5 = 12.5 km."
+  },
+  {
+    "id": "q-2027-02-14",
+    "date": "2027-02-14",
+    "course": "si",
+    "subject": "Reasoning",
+    "stem": "All pens are books. All books are tables. Is the conclusion 'All pens are tables' true?",
+    "options": [
+      "Definitely true",
+      "Definitely false",
+      "Cannot be determined",
+      "Only some pens are tables"
+    ],
+    "answer": 0,
+    "explanation": "Every pen is a book and every book is a table, so every pen must be a table."
+  },
+  {
+    "id": "q-2027-02-15",
+    "date": "2027-02-15",
+    "course": "pc",
+    "subject": "Reasoning",
+    "stem": "In a row, Ravi is 7th from the left and 10th from the right. How many people are in the row?",
+    "options": [
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "answer": 1,
+    "explanation": "Total = 7 + 10 − 1 = 16 (Ravi is counted in both positions)."
+  },
+  {
+    "id": "q-2027-02-16",
+    "date": "2027-02-16",
+    "course": "ncert",
+    "subject": "Science",
+    "stem": "Which vitamin does the skin make when exposed to sunlight?",
+    "options": [
+      "Vitamin A",
+      "Vitamin B12",
+      "Vitamin C",
+      "Vitamin D"
+    ],
+    "answer": 3,
+    "explanation": "Sunlight (UV-B) helps the skin make vitamin D, which the body needs to absorb calcium."
+  },
+  {
+    "id": "q-2027-02-17",
+    "date": "2027-02-17",
+    "course": "group-2",
+    "subject": "Economy",
+    "stem": "Who appoints the members of the Finance Commission?",
+    "options": [
+      "The President",
+      "The Prime Minister",
+      "Parliament",
+      "The Chief Justice of India"
+    ],
+    "answer": 0,
+    "explanation": "Under Article 280, the President constitutes the Finance Commission every five years or earlier."
+  },
+  {
+    "id": "q-2027-02-18",
+    "date": "2027-02-18",
+    "course": "ib",
+    "subject": "General Studies",
+    "stem": "Who is known as the 'Iron Man of India'?",
+    "options": [
+      "Sardar Vallabhbhai Patel",
+      "Jawaharlal Nehru",
+      "Lal Bahadur Shastri",
+      "B. R. Ambedkar"
+    ],
+    "answer": 0,
+    "explanation": "Sardar Patel, India's first Home Minister, united more than 560 princely states with the Indian Union."
+  },
+  {
+    "id": "q-2027-02-19",
+    "date": "2027-02-19",
+    "course": "ssc",
+    "subject": "Quantitative Aptitude",
+    "stem": "What is 3/4 of 2/3 of 360?",
+    "options": [
+      "120",
+      "150",
+      "180",
+      "240"
+    ],
+    "answer": 2,
+    "explanation": "2/3 of 360 = 240, and 3/4 of 240 = 180."
+  },
+  {
+    "id": "q-2027-02-20",
+    "date": "2027-02-20",
+    "course": "rrb",
+    "subject": "General Science",
+    "stem": "Through which of these does sound travel fastest?",
+    "options": [
+      "Air",
+      "Water",
+      "Vacuum",
+      "Steel"
+    ],
+    "answer": 3,
+    "explanation": "Sound travels fastest in solids such as steel, slower in water, slower still in air, and not at all in a vacuum."
+  },
+  {
+    "id": "q-2027-02-21",
+    "date": "2027-02-21",
+    "course": "si",
+    "subject": "Indian Polity",
+    "stem": "Who presides over a joint sitting of both Houses of Parliament?",
+    "options": [
+      "The President",
+      "The Vice-President",
+      "The Prime Minister",
+      "The Speaker of the Lok Sabha"
+    ],
+    "answer": 3,
+    "explanation": "Under Article 118(4), the Speaker of the Lok Sabha presides over a joint sitting."
+  },
+  {
+    "id": "q-2027-02-22",
+    "date": "2027-02-22",
+    "course": "pc",
+    "subject": "Arithmetic",
+    "stem": "What is the simple interest on ₹2,000 at 5% a year for 3 years?",
+    "options": [
+      "₹200",
+      "₹250",
+      "₹300",
+      "₹350"
+    ],
+    "answer": 2,
+    "explanation": "SI = P × R × T ÷ 100 = 2000 × 5 × 3 ÷ 100 = ₹300."
+  },
+  {
+    "id": "q-2027-02-23",
+    "date": "2027-02-23",
+    "course": "ncert",
+    "subject": "Social Science",
+    "stem": "Who was the chairman of the Drafting Committee of the Constitution?",
+    "options": [
+      "Rajendra Prasad",
+      "B. R. Ambedkar",
+      "Jawaharlal Nehru",
+      "K. M. Munshi"
+    ],
+    "answer": 1,
+    "explanation": "Dr B. R. Ambedkar chaired the Drafting Committee; Rajendra Prasad was President of the Constituent Assembly."
+  },
+  {
+    "id": "q-2027-02-24",
+    "date": "2027-02-24",
+    "course": "group-2",
+    "subject": "General Studies",
+    "stem": "The Nagarjuna Sagar dam is built across which river?",
+    "options": [
+      "Krishna",
+      "Godavari",
+      "Tungabhadra",
+      "Penna"
+    ],
+    "answer": 0,
+    "explanation": "Nagarjuna Sagar, on the Telangana–Andhra Pradesh border, is built across the Krishna."
+  },
+  {
+    "id": "q-2027-02-25",
+    "date": "2027-02-25",
+    "course": "ib",
+    "subject": "Reasoning",
+    "stem": "If South-East is called North and North-East is called West, what is West called?",
+    "options": [
+      "North-East",
+      "North-West",
+      "South-West",
+      "South-East"
+    ],
+    "answer": 3,
+    "explanation": "Every direction is turned 135° anticlockwise: SE→N and NE→W, so W→SE."
+  },
+  {
+    "id": "q-2027-02-26",
+    "date": "2027-02-26",
+    "course": "ssc",
+    "subject": "General Awareness",
+    "stem": "Kuchipudi is a classical dance form of which state?",
+    "options": [
+      "Andhra Pradesh",
+      "Tamil Nadu",
+      "Kerala",
+      "Odisha"
+    ],
+    "answer": 0,
+    "explanation": "Kuchipudi is named after a village in Krishna district, Andhra Pradesh."
+  },
+  {
+    "id": "q-2027-02-27",
+    "date": "2027-02-27",
+    "course": "rrb",
+    "subject": "Reasoning",
+    "stem": "Find the missing number: 3, 9, 27, ?, 243",
+    "options": [
+      "54",
+      "72",
+      "81",
+      "108"
+    ],
+    "answer": 2,
+    "explanation": "Each term is 3 times the previous one: 27 × 3 = 81, and 81 × 3 = 243."
+  },
+  {
+    "id": "q-2027-02-28",
+    "date": "2027-02-28",
+    "course": "si",
+    "subject": "History",
+    "stem": "In which year did the Dandi March (Salt Satyagraha) begin?",
+    "options": [
+      "1919",
+      "1920",
+      "1930",
+      "1942"
+    ],
+    "answer": 2,
+    "explanation": "Gandhi set out from Sabarmati Ashram for Dandi on 12 March 1930."
+  },
+  {
+    "id": "q-2027-03-01",
+    "date": "2027-03-01",
+    "course": "pc",
+    "subject": "General Studies",
+    "stem": "Which is the national animal of India?",
+    "options": [
+      "Lion",
+      "Tiger",
+      "Elephant",
+      "Peacock"
+    ],
+    "answer": 1,
+    "explanation": "The tiger (Panthera tigris) is India's national animal."
+  },
+  {
+    "id": "q-2027-03-02",
+    "date": "2027-03-02",
+    "course": "ncert",
+    "subject": "Science",
+    "stem": "Which gas makes up most of the air we breathe?",
+    "options": [
+      "Nitrogen",
+      "Oxygen",
+      "Carbon dioxide",
+      "Argon"
+    ],
+    "answer": 0,
+    "explanation": "Nitrogen is about 78% of dry air; oxygen is about 21%."
+  },
+  {
+    "id": "q-2027-03-03",
+    "date": "2027-03-03",
+    "course": "group-2",
+    "subject": "Polity",
+    "stem": "Which article of the Constitution provides for a National Emergency?",
+    "options": [
+      "Article 356",
+      "Article 352",
+      "Article 360",
+      "Article 370"
+    ],
+    "answer": 1,
+    "explanation": "Article 352 covers National Emergency; 356 is President's Rule in a state and 360 is Financial Emergency."
+  },
+  {
+    "id": "q-2027-03-04",
+    "date": "2027-03-04",
+    "course": "ib",
+    "subject": "General Studies",
+    "stem": "Which is the highest civilian award in India?",
+    "options": [
+      "Padma Vibhushan",
+      "Param Vir Chakra",
+      "Padma Bhushan",
+      "Bharat Ratna"
+    ],
+    "answer": 3,
+    "explanation": "The Bharat Ratna is the highest civilian award; the Param Vir Chakra is the highest wartime gallantry award."
+  },
+  {
+    "id": "q-2027-03-05",
+    "date": "2027-03-05",
+    "course": "ssc",
+    "subject": "Reasoning",
+    "stem": "If PAPER is written as REPAP, how is MONEY written in that code?",
+    "options": [
+      "ENOMY",
+      "YNEOM",
+      "MYENO",
+      "YENOM"
+    ],
+    "answer": 3,
+    "explanation": "The code writes the word backwards, so MONEY becomes YENOM."
+  },
+  {
+    "id": "q-2027-03-06",
+    "date": "2027-03-06",
+    "course": "rrb",
+    "subject": "Mathematics",
+    "stem": "What is 12.5% of 640?",
+    "options": [
+      "64",
+      "72",
+      "80",
+      "96"
+    ],
+    "answer": 2,
+    "explanation": "12.5% is one eighth, and 640 ÷ 8 = 80."
+  },
+  {
+    "id": "q-2027-03-07",
+    "date": "2027-03-07",
+    "course": "si",
+    "subject": "Arithmetic",
+    "stem": "The ratio of boys to girls in a class is 3 : 2. If there are 40 students, how many are girls?",
+    "options": [
+      "12",
+      "16",
+      "20",
+      "24"
+    ],
+    "answer": 1,
+    "explanation": "Girls = 2/5 of 40 = 16."
+  },
+  {
+    "id": "q-2027-03-08",
+    "date": "2027-03-08",
+    "course": "pc",
+    "subject": "Reasoning",
+    "stem": "Find the odd one out.",
+    "options": [
+      "Potato",
+      "Mango",
+      "Apple",
+      "Banana"
+    ],
+    "answer": 0,
+    "explanation": "Potato is a vegetable (a stem tuber); the others are fruits."
+  },
+  {
+    "id": "q-2027-03-09",
+    "date": "2027-03-09",
+    "course": "ncert",
+    "subject": "Mathematics",
+    "stem": "How many sides does a hexagon have?",
+    "options": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "answer": 1,
+    "explanation": "A hexagon has six sides; a pentagon has five and an octagon eight."
+  },
+  {
+    "id": "q-2027-03-10",
+    "date": "2027-03-10",
+    "course": "group-2",
+    "subject": "Economy",
+    "stem": "In which year were 14 major commercial banks nationalised in India?",
+    "options": [
+      "1955",
+      "1969",
+      "1980",
+      "1991"
+    ],
+    "answer": 1,
+    "explanation": "Fourteen banks were nationalised on 19 July 1969; six more followed in 1980."
+  },
+  {
+    "id": "q-2027-03-11",
+    "date": "2027-03-11",
+    "course": "ib",
+    "subject": "English",
+    "stem": "Choose the antonym of 'Generous'.",
+    "options": [
+      "Kind",
+      "Noble",
+      "Liberal",
+      "Selfish"
+    ],
+    "answer": 3,
+    "explanation": "'Generous' means willing to give; its opposite is 'selfish'."
+  },
+  {
+    "id": "q-2027-03-12",
+    "date": "2027-03-12",
+    "course": "ssc",
+    "subject": "Quantitative Aptitude",
+    "stem": "A train covers 360 km in 4 hours. What is its speed in metres per second?",
+    "options": [
+      "20 m/s",
+      "25 m/s",
+      "30 m/s",
+      "90 m/s"
+    ],
+    "answer": 1,
+    "explanation": "360 ÷ 4 = 90 km/h, and 90 × 5/18 = 25 m/s."
+  },
+  {
+    "id": "q-2027-03-13",
+    "date": "2027-03-13",
+    "course": "rrb",
+    "subject": "General Science",
+    "stem": "Which organ of the human body produces insulin?",
+    "options": [
+      "Pancreas",
+      "Liver",
+      "Kidney",
+      "Thyroid"
+    ],
+    "answer": 0,
+    "explanation": "The beta cells of the pancreas produce insulin, which controls blood sugar."
+  },
+  {
+    "id": "q-2027-03-14",
+    "date": "2027-03-14",
+    "course": "si",
+    "subject": "Indian Polity",
+    "stem": "The Directive Principles of State Policy were inspired by the constitution of which country?",
+    "options": [
+      "Ireland",
+      "UK",
+      "USA",
+      "Canada"
+    ],
+    "answer": 0,
+    "explanation": "The Directive Principles (Part IV) were borrowed from the Irish Constitution."
+  },
+  {
+    "id": "q-2027-03-15",
+    "date": "2027-03-15",
+    "course": "pc",
+    "subject": "Arithmetic",
+    "stem": "A number increased by 10% becomes 550. What is the number?",
+    "options": [
+      "495",
+      "500",
+      "505",
+      "540"
+    ],
+    "answer": 1,
+    "explanation": "The number × 1.1 = 550, so the number = 550 ÷ 1.1 = 500."
+  },
+  {
+    "id": "q-2027-03-16",
+    "date": "2027-03-16",
+    "course": "ncert",
+    "subject": "Geography",
+    "stem": "Which is the largest desert in India?",
+    "options": [
+      "Rann of Kutch",
+      "Deccan Plateau",
+      "Ladakh cold desert",
+      "Thar Desert"
+    ],
+    "answer": 3,
+    "explanation": "The Thar (Great Indian) Desert lies mostly in Rajasthan."
+  },
+  {
+    "id": "q-2027-03-17",
+    "date": "2027-03-17",
+    "course": "group-2",
+    "subject": "History",
+    "stem": "Who built the Charminar in Hyderabad?",
+    "options": [
+      "Ibrahim Qutb Shah",
+      "Mir Osman Ali Khan",
+      "Abul Hasan Tana Shah",
+      "Muhammad Quli Qutb Shah"
+    ],
+    "answer": 3,
+    "explanation": "Muhammad Quli Qutb Shah built the Charminar in 1591, when he founded Hyderabad."
+  },
+  {
+    "id": "q-2027-03-18",
+    "date": "2027-03-18",
+    "course": "ib",
+    "subject": "Reasoning",
+    "stem": "Ram is taller than Shyam, and Shyam is taller than Mohan. Who is the shortest?",
+    "options": [
+      "Mohan",
+      "Shyam",
+      "Ram",
+      "Cannot be determined"
+    ],
+    "answer": 0,
+    "explanation": "Ram > Shyam > Mohan in height, so Mohan is the shortest."
+  },
+  {
+    "id": "q-2027-03-19",
+    "date": "2027-03-19",
+    "course": "ssc",
+    "subject": "General Awareness",
+    "stem": "Who was the first woman Prime Minister of India?",
+    "options": [
+      "Sarojini Naidu",
+      "Sucheta Kripalani",
+      "Pratibha Patil",
+      "Indira Gandhi"
+    ],
+    "answer": 3,
+    "explanation": "Indira Gandhi became Prime Minister in 1966. Pratibha Patil was the first woman President."
+  },
+  {
+    "id": "q-2027-03-20",
+    "date": "2027-03-20",
+    "course": "rrb",
+    "subject": "General Awareness",
+    "stem": "Where is the headquarters of South Central Railway?",
+    "options": [
+      "Secunderabad",
+      "Chennai",
+      "Vijayawada",
+      "Bengaluru"
+    ],
+    "answer": 0,
+    "explanation": "South Central Railway, formed in 1966, is headquartered at Rail Nilayam, Secunderabad."
+  },
+  {
+    "id": "q-2027-03-21",
+    "date": "2027-03-21",
+    "course": "si",
+    "subject": "Reasoning",
+    "stem": "Which letter comes next: Z, X, V, T, ?",
+    "options": [
+      "S",
+      "P",
+      "Q",
+      "R"
+    ],
+    "answer": 3,
+    "explanation": "The series goes backwards, skipping one letter each time: Z (Y) X (W) V (U) T (S) R."
+  },
+  {
+    "id": "q-2027-03-22",
+    "date": "2027-03-22",
+    "course": "pc",
+    "subject": "General Studies",
+    "stem": "Which instrument measures atmospheric pressure?",
+    "options": [
+      "Barometer",
+      "Thermometer",
+      "Hygrometer",
+      "Anemometer"
+    ],
+    "answer": 0,
+    "explanation": "A barometer measures air pressure; a hygrometer measures humidity and an anemometer wind speed."
+  },
+  {
+    "id": "q-2027-03-23",
+    "date": "2027-03-23",
+    "course": "ncert",
+    "subject": "Science",
+    "stem": "What is the basic structural and functional unit of life?",
+    "options": [
+      "Tissue",
+      "Cell",
+      "Organ",
+      "Atom"
+    ],
+    "answer": 1,
+    "explanation": "All living things are made of cells, the smallest unit that can carry out life processes."
+  },
+  {
+    "id": "q-2027-03-24",
+    "date": "2027-03-24",
+    "course": "group-2",
+    "subject": "Polity",
+    "stem": "Who appoints the Governor of a state?",
+    "options": [
+      "The Chief Minister",
+      "The Prime Minister",
+      "The Chief Justice of the High Court",
+      "The President"
+    ],
+    "answer": 3,
+    "explanation": "Under Article 155, the President appoints the Governor by warrant under his or her hand and seal."
+  },
+  {
+    "id": "q-2027-03-25",
+    "date": "2027-03-25",
+    "course": "ib",
+    "subject": "General Studies",
+    "stem": "Which is the largest planet in our solar system?",
+    "options": [
+      "Jupiter",
+      "Saturn",
+      "Neptune",
+      "Earth"
+    ],
+    "answer": 0,
+    "explanation": "Jupiter is more than twice as massive as all the other planets combined."
+  },
+  {
+    "id": "q-2027-03-26",
+    "date": "2027-03-26",
+    "course": "ssc",
+    "subject": "English",
+    "stem": "Choose the synonym of 'Brief'.",
+    "options": [
+      "Long",
+      "Short",
+      "Slow",
+      "Bright"
+    ],
+    "answer": 1,
+    "explanation": "'Brief' means short in time or length."
+  },
+  {
+    "id": "q-2027-03-27",
+    "date": "2027-03-27",
+    "course": "rrb",
+    "subject": "Reasoning",
+    "stem": "If 6 × 4 = 46 and 7 × 3 = 37, then 8 × 5 = ?",
+    "options": [
+      "40",
+      "58",
+      "85",
+      "13"
+    ],
+    "answer": 1,
+    "explanation": "The code writes the second number and then the first: 6, 4 → 46 and 7, 3 → 37, so 8, 5 → 58."
+  },
+  {
+    "id": "q-2027-03-28",
+    "date": "2027-03-28",
+    "course": "si",
+    "subject": "History",
+    "stem": "In which year did the Jallianwala Bagh massacre take place?",
+    "options": [
+      "1905",
+      "1915",
+      "1919",
+      "1922"
+    ],
+    "answer": 2,
+    "explanation": "Troops under General Dyer fired on a crowd in Amritsar on 13 April 1919."
+  },
+  {
+    "id": "q-2027-03-29",
+    "date": "2027-03-29",
+    "course": "pc",
+    "subject": "Reasoning",
+    "stem": "If today is Monday, what day will it be 10 days from now?",
+    "options": [
+      "Wednesday",
+      "Saturday",
+      "Friday",
+      "Thursday"
+    ],
+    "answer": 3,
+    "explanation": "10 days = 1 week + 3 days, and Monday + 3 days = Thursday."
+  },
+  {
+    "id": "q-2027-03-30",
+    "date": "2027-03-30",
+    "course": "ncert",
+    "subject": "Social Science",
+    "stem": "On which date did the Constitution of India come into force?",
+    "options": [
+      "15 August 1947",
+      "26 November 1949",
+      "26 January 1950",
+      "2 October 1950"
+    ],
+    "answer": 2,
+    "explanation": "It was adopted on 26 November 1949 and came into force on 26 January 1950, Republic Day."
+  },
+  {
+    "id": "q-2027-03-31",
+    "date": "2027-03-31",
+    "course": "group-2",
+    "subject": "Economy",
+    "stem": "What does GDP stand for?",
+    "options": [
+      "Gross Domestic Product",
+      "General Development Plan",
+      "Gross Domestic Profit",
+      "Government Debt Position"
+    ],
+    "answer": 0,
+    "explanation": "Gross Domestic Product is the total value of final goods and services produced within a country in a year."
   }
 ]
