@@ -1,7 +1,9 @@
 ---
 import Breadcrumbs from './Breadcrumbs.astro';
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { whatsappLink, type Course } from '../lib/catalog';
+import { coursePhoto } from '../lib/course-photos';
 
 interface Props {
   course: Course;
@@ -14,9 +16,16 @@ interface Props {
 }
 const { course, crumbs, title, kicker, lead, stats = [], mentorContext } = Astro.props;
 const wa = whatsappLink(mentorContext ?? course.fullTitle);
+const photo = coursePhoto(course.slug);
 ---
-<section class:list={['chero', `accent-${course.accent}`]}>
-  <span class="course-art chero-art" aria-hidden="true" style={`--art: url(/art/${course.slug}.svg)`}></span>
+<section class:list={['chero', `accent-${course.accent}`, photo && 'has-photo']}>
+  {photo ? (
+    <div class="chero-photo" aria-hidden="true">
+      <Image src={photo} alt="" widths={[640, 960, 1280]} sizes="(min-width: 761px) 50vw, 100vw" loading="eager" fetchpriority="high" />
+    </div>
+  ) : (
+    <span class="course-art chero-art" aria-hidden="true" style={`--art: url(/art/${course.slug}.svg)`}></span>
+  )}
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <div class="chero-main">
@@ -57,6 +66,20 @@ const wa = whatsappLink(mentorContext ?? course.fullTitle);
   }
   @media (max-width: 760px) {
     .chero-art { top: auto; bottom: -6px; right: -24px; width: 62%; height: 150px; opacity: 0.14; }
+  }
+  /* Course photo: right half on wide screens, fading into the course colour; a banner on phones. */
+  .chero-photo { position: absolute; z-index: -1; inset: 0 0 0 auto; width: min(50%, 720px); }
+  .chero-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .chero-photo::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--chero-bg) 0%, color-mix(in srgb, var(--chero-bg) 55%, transparent) 35%, transparent 75%);
+  }
+  .chero.has-photo { --chero-bg: color-mix(in srgb, var(--a-soft) 70%, var(--paper)); background: var(--chero-bg); }
+  .chero.has-photo .chero-text { max-width: min(100%, 560px); }
+  @media (max-width: 760px) {
+    .chero.has-photo { padding-top: 0; }
+    .chero-photo { position: relative; inset: auto; width: auto; height: 170px; margin-bottom: 14px; }
+    .chero-photo::after { background: linear-gradient(180deg, transparent 40%, var(--chero-bg)); }
   }
   .chero-main { display: flex; gap: 16px; align-items: flex-start; margin-top: 18px; }
   .badge {

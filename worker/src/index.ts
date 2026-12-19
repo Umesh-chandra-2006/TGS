@@ -22,6 +22,8 @@ export interface Env {
   ADMIN_TOKEN?: string; // secret: wrangler secret put ADMIN_TOKEN
   GSC_SERVICE_ACCOUNT?: string; // secret: the service account's JSON key
   GSC_PROPERTY?: string; // e.g. sc-domain:tgs.in
+  /** Cloudflare rate limiter for /api/collect (wrangler.toml [[ratelimits]]). Optional: absent locally. */
+  COLLECT_LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -60,6 +62,27 @@ async function isAdmin(req: Request, env: Env) {
   return diff === 0;
 }
 
+/**
+ * Abuse protection for the analytics beacon, without storing anything about the visitor:
+ * - a beacon that says it comes from another website (Origin header) is refused;
+ * - each network address may send at most the limiter's quota per minute. The limiter only sees
+ *   a SHA-256 hash of the address, keeps it in memory for that minute, and nothing is written to
+ *   D1. If the limiter is missing or fails, the beacon is accepted (counting is best effort).
+ */
+async function collectAllowed(req: Request, env: Env): Promise<'ok' | 'origin' | 'rate'> {
+  const origin = req.headers.get('Origin');
+  if (origin && origin !== env.SITE_ORIGIN) return 'origin';
+  if (!env.COLLECT_LIMITER) return 'ok';
+  const addr = req.headers.get('CF-Connecting-IP') ?? '';
+  const key = [...(await digest(`collect:${addr}`)).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  try {
+    const { success } = await env.COLLECT_LIMITER.limit({ key });
+    return success ? 'ok' : 'rate';
+  } catch {
+    return 'ok';
+  }
+}
+
 async function retention(env: Env) {
   // Counters are small; keep 25 months for year-on-year comparison. Search Console keeps 16.
   const cut = addDays(istDay(), -760);
@@ -90,6 +113,9 @@ export default {
     }
 
     if (url.pathname === '/api/collect' && req.method === 'POST') {
+      const allowed = await collectAllowed(req, env);
+      if (allowed === 'origin') return withCors(env, json({ error: 'forbidden origin' }, 403));
+      if (allowed === 'rate') return withCors(env, json({ error: 'too many requests' }, 429));
       const text = await req.text();
       if (text.length > 8192) return withCors(env, json({ error: 'too large' }, 413));
       let body: unknown;

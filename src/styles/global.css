@@ -87,38 +87,41 @@
     --green: #2f7d32;  --green-soft: #e4f3e4;
   }
 
+  /* Dark theme, "night desk": deep ink-blue paper, warm off-white text, and saffron as the
+     lamp-light action colour (primary buttons, focus). Course accents are lifted to stay
+     4.5:1 or better on every surface. */
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --paper: #0e1020;
-    --surface: #161a2e;
-    --surface-2: #1d2139;
-    --ink: #eceef8;
-    --ink-2: #b9bdd3;
-    --ink-3: #8d92ad;
-    --line: #2a2f4b;
-    --line-strong: #3a4064;
-    --brand: #8c9cff;
-    --brand-hover: #a5b2ff;
-    --brand-ink: #0e1020;
-    --brand-soft: #232a52;
-    --brand-text: #aab5ff;
-    --saffron: #f5b53f;
-    --saffron-soft: #3a2c10;
-    --saffron-text: #f7c56b;
-    --pdf: #ff7a6e; --pdf-soft: #3d1d1d;
-    --ppt: #ffa45c; --ppt-soft: #3b2615;
-    --ok: #5ccf8d; --ok-soft: #15352a;
-    --bad: #ff8a80; --bad-soft: #3e1a1a;
-    --wa: #3ccf74;
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-2: 0 10px 30px -10px rgb(0 0 0 / 0.6);
-    --indigo: #9aa7ff; --indigo-soft: #222850;
-    --teal: #4fd1c5;   --teal-soft: #123331;
-    --sky: #6cb6f5;    --sky-soft: #142c42;
-    --rose: #ff86a5;   --rose-soft: #3d1a26;
-    --violet: #b79cff; --violet-soft: #2a2045;
-    --amber: #f6b552;  --amber-soft: #3a2a10;
-    --green: #7ad67e;  --green-soft: #19331b;
+    --paper: #0b0d18;
+    --surface: #131726;
+    --surface-2: #1a1f33;
+    --ink: #f1efe9;
+    --ink-2: #c0c3d4;
+    --ink-3: #9398b2;
+    --line: #232840;
+    --line-strong: #343a58;
+    --brand: #ffb547;
+    --brand-hover: #ffc56e;
+    --brand-ink: #1b1305;
+    --brand-soft: #3a2b10;
+    --brand-text: #aab7ff;
+    --saffron: #ffb547;
+    --saffron-soft: #33260d;
+    --saffron-text: #ffc978;
+    --pdf: #ff8a7e; --pdf-soft: #3a1c1c;
+    --ppt: #ffab66; --ppt-soft: #3a2614;
+    --ok: #5fd394; --ok-soft: #133326;
+    --bad: #ff8f86; --bad-soft: #3c1a1a;
+    --wa: #3fd27a;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.035);
+    --shadow-2: 0 14px 34px -12px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --indigo: #a3afff; --indigo-soft: #1e2550;
+    --teal: #56d6ca;   --teal-soft: #102f2e;
+    --sky: #74bdf7;    --sky-soft: #122a40;
+    --rose: #ff8fac;   --rose-soft: #3a1826;
+    --violet: #bda5ff; --violet-soft: #271e44;
+    --amber: #f7b85a;  --amber-soft: #36270e;
+    --green: #80d985;  --green-soft: #15301a;
   }
 }
 
@@ -132,6 +135,14 @@
     background: var(--paper);
     -webkit-font-smoothing: antialiased;
     padding-bottom: var(--tabbar-h);
+  }
+  /* A soft indigo glow at the top of dark pages gives depth without a busy background. */
+  :root[data-theme='dark'] body {
+    background:
+      radial-gradient(1100px 520px at 12% -120px, rgb(98 112 230 / 0.16), transparent 70%),
+      radial-gradient(800px 420px at 95% -160px, rgb(255 181 71 / 0.07), transparent 70%),
+      var(--paper);
+    background-repeat: no-repeat;
   }
   h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
   h1 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.025em; }

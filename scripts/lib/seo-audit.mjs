@@ -4,9 +4,10 @@
 const decode = (s) =>
   s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#x27;/g, "'");
 
+// A bare attribute (`<img alt>`, as Astro writes an empty alt) counts as present with value ''.
 const attr = (tag, name) => {
-  const m = new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag);
-  return m ? decode(m[1] ?? m[2]) : undefined;
+  const m = new RegExp(`\\s${name}(?:=(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+)))?(?=[\\s/>])`, 'i').exec(tag);
+  return m ? decode(m[1] ?? m[2] ?? m[3] ?? '') : undefined;
 };
 
 const metaContent = (html, key, val) => {

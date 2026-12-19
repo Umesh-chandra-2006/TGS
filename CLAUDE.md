@@ -78,7 +78,9 @@ Builds take about 2 minutes on Windows; run long commands in the background.
 
 "Calm study desk": warm paper background, deep indigo brand, one saffron highlight, a per-course
 accent (`accent-<name>` classes set `--a` / `--a-soft`). Mobile first, 44px tap targets, bottom tab
-bar under 860px. Light and dark themes via `data-theme` on `<html>`.
+bar under 860px. Light and dark themes via `data-theme` on `<html>`: **light is the default**;
+dark only when the student picks it (saved as `tgs-theme`). Dark is "night desk": ink-blue paper,
+warm off-white text, saffron as the primary action colour.
 
 Motion follows the `emil-design-eng` skill (`.agents/skills/emil-design-eng/SKILL.md`):
 - Use the tokens `--ease-out`, `--ease-in-out`, `--t-press`, `--t-hover`, `--t-enter`; never
@@ -98,6 +100,13 @@ black 3px strokes, no fill, no text). It is applied with the `.course-art` utili
 (`style="--art: url(/art/<slug>.svg)"`), so it always takes the course accent and works in both
 themes. A new course needs a new drawing; without one the art area is simply empty. Then run
 `npm run og-images` for its link-preview image.
+
+Course photos: `src/assets/courses/<course-slug>.jpg` (3:2, about 1500x1000), read through
+`src/lib/course-photos.ts` and turned into responsive WebP by `astro:assets`. Where a photo exists
+it replaces the drawing on the course card, the course page hero and the home NCERT band; the
+drawing stays the fallback. Every photo needs an entry in `src/assets/courses/credits.json`
+(title, author, licence, source); the About page lists them. Use only photos the owner holds or
+that carry a reuse licence (CC0, CC BY, CC BY-SA, GODL-India): never images copied from search.
 
 ## How to work here
 
