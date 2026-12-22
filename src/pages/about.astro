@@ -7,15 +7,54 @@ import { creditedPhotos } from '../lib/course-photos';
 
 const credits = creditedPhotos(courses.map((c) => c.slug));
 const courseName = (slug: string) => courses.find((c) => c.slug === slug)?.title ?? slug;
+
+const mission = [
+  'Deliver concept-oriented and easy-to-understand teaching.',
+  'Provide comprehensive coverage of important General Studies subjects.',
+  'Strengthen analytical, logical and problem-solving abilities.',
+  'Offer updated current affairs and examination-focused study materials.',
+  'Conduct regular practice tests with detailed explanations.',
+  'Guide students through systematic preparation and continuous mentorship.',
+  'Build confidence, discipline and consistency among aspirants.',
+];
 ---
-<Base title="About TGS" description={`About ${site.fullName}: free exam notes with no sign-up.`} section="about">
+<Base title="About TGS and Tirumal Sir" description={`About ${site.fullName} (TGS): our vision, our mission and our mentor, Tirumal Sir. Free exam notes with no sign-up.`} section="about">
   <div class="wrap page-head">
     <Breadcrumbs items={[{ label: 'About' }]} />
-    <h1 class="mt-2">About TGS</h1>
-    <p class="lead">{site.fullName} shares exam notes for free, so any student with a phone and a data connection can prepare well.</p>
+    <h1 class="mt-2">About TGS – {site.fullName}</h1>
+    <p class="lead tagline">Building Knowledge. Developing Perspectives. Creating Future Leaders.</p>
   </div>
   <div class="wrap prose">
-    <h2>What you get</h2>
+    <p>{site.fullName} (TGS) is an educational initiative dedicated to providing quality General Studies education and structured competitive examination preparation.</p>
+    <p>Founded with a vision to make learning more meaningful, accessible and result-oriented, TGS focuses on strengthening students' conceptual understanding, analytical thinking and overall knowledge.</p>
+    <p>We believe that successful competitive examination preparation goes beyond memorising facts. It requires a strong understanding of subjects, awareness of current affairs, regular practice and the ability to apply knowledge effectively.</p>
+    <p>Through experienced guidance, systematic teaching methods, comprehensive study materials, practice tests and detailed explanations, TGS aims to help aspirants approach their examination goals with confidence and clarity.</p>
+    <p>Our commitment is to create a learning environment where every student gets the right guidance, quality resources and an opportunity to achieve their potential.</p>
+
+    <h2 id="vision">Our Vision</h2>
+    <p>To become a trusted destination for General Studies education by empowering aspirants with knowledge, confidence, critical thinking and the right perspective to succeed in competitive examinations.</p>
+    <p>We envision developing not just examination-ready candidates, but informed, responsible and capable individuals who can contribute meaningfully to society and the nation.</p>
+
+    <h2 id="mission">Our Mission</h2>
+    <p>Our mission is to make quality General Studies education accessible, structured and effective for every aspirant.</p>
+    <p>We strive to:</p>
+    <ul>
+      {mission.map((m) => <li>{m}</li>)}
+    </ul>
+    <p>At TGS, our focus is not just on completing the syllabus, but on ensuring that students truly understand what they learn.</p>
+
+    <section class="mentor card" aria-labelledby="tirumal-sir">
+      <h2 id="tirumal-sir">Meet the Mentor – Tirumal Sir</h2>
+      <p class="tagline">A Mentor. An Educator. A Guide for Aspirants.</p>
+      <p>Tirumal Sir is an educator committed to guiding students towards academic excellence and success in competitive examinations.</p>
+      <p>With a strong focus on General Studies and competitive examination preparation, he believes that every student deserves the right direction, conceptual clarity and continuous guidance to achieve their goals.</p>
+      <p>His teaching philosophy emphasises understanding concepts rather than memorising information. He encourages students to develop analytical thinking, improve their approach to examinations and build the confidence required to face competitive challenges.</p>
+      <p>Through his educational initiatives, he aims to make quality learning accessible to aspirants and create a disciplined, student-focused learning environment.</p>
+      <p>At TGS, his vision is to transform the way students learn General Studies by combining effective teaching, structured preparation, regular assessments and meaningful mentorship.</p>
+      <p class="belief"><strong>His belief: The right guidance, consistent effort and strong fundamentals can make a difference in every student's journey.</strong></p>
+    </section>
+
+    <h2>What you get on this site</h2>
     <ul>
       <li>{totals.resources} notes files across {totals.courses} courses, organised by subject and topic.</li>
       <li>PDF notes you can open in the browser, and class slides (PPT) you can download.</li>
@@ -48,3 +87,10 @@ const courseName = (slug: string) => courses.find((c) => c.slug === slug)?.title
     <p>Questions about the site: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. Doubts about your preparation: <a href="/mentor/">ask a mentor</a>.</p>
   </div>
 </Base>
+<style>
+  .tagline { color: var(--ink); font-weight: 650; }
+  .prose ul + p { margin-top: 12px; }
+  .mentor { margin-top: 36px; padding: clamp(18px, 4vw, 28px); }
+  .mentor h2 { margin-top: 0; }
+  .belief { padding: 14px 16px; border-radius: var(--radius-s); background: var(--saffron-soft); color: var(--saffron-text); }
+</style>

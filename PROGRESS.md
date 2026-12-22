@@ -74,6 +74,7 @@ marketing"):
 | 19 Dec 2026 | branch `design/light-default-photos` | Light theme by default (dark only by choice); new "night desk" dark palette (all text 5.7:1 or better); course photos from Wikimedia Commons on course cards, course heroes and the NCERT band, credited on the About page; larger home headline; SEO audit now accepts a bare `alt` attribute (new test). Build, 38 tests, SEO audit (0 errors), link check and page budget (home 111.1 KB) pass |
 | 19 Dec 2026 | `main` | Daily questions for 1 Jan to 31 Mar 2027 (90, all courses, answers balanced across A to D, arithmetic checked by script). `/api/collect` refuses other websites' beacons and is rate limited (300 a minute per hashed address, nothing stored; privacy page updated). Tests for the Worker router: health, collect, counts, admin token, question of the day. Worker checked in the real runtime (Wrangler, local D1). Design branch merged into `main` |
 | 19 Dec 2026 | `956621f` | Merged Dependabot PR #5: `actions/upload-artifact` v4 to v7 in the weekly backup workflow (same inputs; CI and Deploy pass) |
+| 22 Dec 2026 | branch `about-page` | About page: owner-supplied introduction, vision, mission and Tirumal Sir biography added above the existing site, copyright, photo credit and contact sections. Build, 45 tests, SEO audit (0 errors), link check and page budget pass |
 
 ## How it was checked
 
