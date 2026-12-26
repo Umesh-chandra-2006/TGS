@@ -6,6 +6,7 @@ import { whatsappLink } from '../lib/catalog';
 interface Props { section?: string; mentorContext?: string }
 const { section, mentorContext } = Astro.props;
 const links = [
+  { href: '/about/', label: 'About us', key: 'about' },
   { href: '/courses/', label: 'Courses', key: 'courses' },
   { href: '/library/', label: 'Library', key: 'library' },
   { href: '/updates/', label: 'Updates', key: 'updates' },
@@ -54,7 +55,7 @@ const wa = whatsappLink(mentorContext);
   .brand:active { transform: scale(var(--press)); }
   .nav { display: flex; gap: 4px; margin-left: 20px; }
   .nav a {
-    text-decoration: none; font-weight: 600; font-size: 0.95rem; color: var(--ink-2);
+    text-decoration: none; white-space: nowrap; font-weight: 600; font-size: 0.95rem; color: var(--ink-2);
     padding: 8px 14px; border-radius: 999px;
     transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
   }
@@ -65,6 +66,13 @@ const wa = whatsappLink(mentorContext);
   .nav a[aria-current='page'] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
   .actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
   .actions .btn-wa { margin-left: 8px; }
+  /* Five links plus the mentor button: tighten up on tablets and small laptops. */
+  @media (max-width: 1099px) {
+    .bar { gap: 8px; }
+    .nav { margin-left: 4px; }
+    .nav a { padding-inline: 8px; font-size: 0.9rem; }
+    .site-header :global(.logo-text small) { display: none; }
+  }
   @media (max-width: 859px) {
     :global(.logo-text small) { display: none; }
   }
