@@ -76,6 +76,7 @@ marketing"):
 | 19 Dec 2026 | `956621f` | Merged Dependabot PR #5: `actions/upload-artifact` v4 to v7 in the weekly backup workflow (same inputs; CI and Deploy pass) |
 | 22 Dec 2026 | branch `about-page` | About page: owner-supplied introduction, vision, mission and Tirumal Sir biography added above the existing site, copyright, photo credit and contact sections. Build, 45 tests, SEO audit (0 errors), link check and page budget pass |
 | 26 Dec 2026 | `main` | "About us" link in the header, left of Courses; tighter header between 860 and 1099px so all five links and the mentor button fit |
+| 26 Dec 2026 | `main` | Fixed the CI dependency audit: npm `overrides` pin patched `css-select` 7, `css-what` 8.1 and `domutils` 4.1 under Astro's `svgo`. Built site unchanged. Remove the overrides once `svgo` ships with patched versions |
 
 ## How it was checked
 
